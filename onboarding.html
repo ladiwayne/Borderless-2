@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Borderless | Company Onboarding</title>
+    <meta name="description" content="Register your exporter or buyer business on Borderless for verification and trade matching." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="hubx-body phase-body">
+    <header class="hubx-main-nav phase-nav">
+      <div class="hubx-nav-inner">
+        <a href="index.html" class="hubx-logo">
+          <span class="home-logo-mark">B</span>
+          <span>Borderless</span>
+        </a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html">Requests</a>
+          <a href="opportunities.html">Trades</a>
+          <a href="explore.html">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html">Research</a>
+        </nav>
+        <div class="hubx-nav-actions">
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
+        </div>
+      </div>
+      <div class="hubx-mobile-menu"></div>
+    </header>
+
+    <main class="phase-main">
+      <section class="phase-page-heading phase-heading-compact">
+        <div>
+          <p class="phase-kicker">Company verification</p>
+          <h1>Join the verified trade network.</h1>
+          <p>Register your role, active corridors, and export capacity. Borderless completes a five-point review before displaying your verified badge.</p>
+        </div>
+        <a class="phase-button phase-button-secondary" href="companies.html">Browse companies</a>
+      </section>
+
+      <div class="phase-success" data-phase-success></div>
+      <div class="phase-error" data-phase-error></div>
+
+      <section class="phase-panel phase-onboarding-panel">
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Business profile</p>
+            <h2>Tell us what you trade</h2>
+          </div>
+        </div>
+        <form class="phase-form-grid" data-onboarding-form>
+          <label>Business name<input name="name" required placeholder="e.g. Lagos Produce Co." /></label>
+          <label>Role<select name="role" required><option value="supplier">Exporter / supplier</option><option value="buyer">Buyer / importer</option></select></label>
+          <label>Country<input name="country" required placeholder="e.g. Nigeria" /></label>
+          <label>Year established<input name="yearEstablished" placeholder="e.g. 2018" /></label>
+          <label>Markets served<input name="markets" placeholder="e.g. UAE, India, Netherlands" /></label>
+          <label>Product categories<input name="categories" placeholder="e.g. Sesame, cashew, grains" /></label>
+          <label class="phase-form-wide">Business overview<textarea name="description" placeholder="Summarize the commodities you trade, certifications held, and typical shipment volume"></textarea></label>
+          <div class="phase-form-wide">
+            <button class="phase-button phase-button-primary" type="submit">Submit for verification →</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="phase-panel" data-onboarding-docs-panel hidden>
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Next step · Optional now</p>
+            <h2>Upload verification documents</h2>
+          </div>
+          <a class="phase-button phase-button-secondary" data-onboarding-profile-link href="profile.html">Open company profile →</a>
+        </div>
+        <p class="phase-panel-caption">Upload your CAC registration, NEPC / export licence, or references now so Borderless ops can finish verification faster. PDF, PNG, JPG, CSV, or TXT · Max 5 MB.</p>
+        <form class="phase-doc-upload-form" data-doc-upload-form data-owner-type="company">
+          <label>Document type
+            <select name="docType" required>
+              <option value="cac_certificate">Company registration (CAC)</option>
+              <option value="export_licence">Export licence / NEPC</option>
+              <option value="references">Business references</option>
+              <option value="warehouse_photo">Warehouse / site photo</option>
+              <option value="other">Other supporting document</option>
+            </select>
+          </label>
+          <label>Choose file<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.csv,.txt" required /></label>
+          <button class="phase-button phase-button-primary" type="submit">Upload document</button>
+        </form>
+        <div class="phase-doc-list" data-doc-list>
+          <div class="phase-empty">No documents uploaded yet.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="home-container">
+        <div class="home-footer-brand">
+          <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
+        </div>
+        <div class="home-footer-links">
+          <div>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
+          </div>
+          <div>
+            <strong>Network</strong>
+            <a href="companies.html">Verified companies</a>
+            <a href="explore.html">Explore feed</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+            <a href="profile.html">Business profile</a>
+          </div>
+          <div>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
+            <a href="account.html">Account</a>
+          </div>
+        </div>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
+      </div>
+    </footer>
+
+    <script src="phase1.js"></script>
+  </body>
+</html>

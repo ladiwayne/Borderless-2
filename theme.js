@@ -5,22 +5,47 @@
     localStorage.removeItem('borderless-theme');
   } catch {}
 
+  const MOBILE_WORKSPACE_LINKS = [
+    { href: 'dashboard.html', label: 'Trade scorecard' },
+    { href: 'profile.html', label: 'Business profile' },
+    { href: 'onboarding.html', label: 'Register company' },
+    { href: 'admin.html', label: 'Operations' },
+  ];
+
+  function isLinkActive(link, currentPage, currentHash) {
+    try {
+      const destination = new URL(link.href, window.location.href);
+      const destPage = destination.pathname.split('/').pop() || 'index.html';
+      if (destPage === 'companies.html' && currentPage === 'company.html') return true;
+      if (destPage === 'sourcing-hub.html' && currentPage === 'research.html') return true;
+      if (destPage !== currentPage) return false;
+      if (destination.hash) {
+        return currentHash === destination.hash;
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function prepareNavigation() {
     const headers = document.querySelectorAll('.hubx-main-nav');
     const controllers = [];
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    const currentHash = window.location.hash;
 
     headers.forEach((header, index) => {
       const navigation = header.querySelector('.hubx-nav-links');
       if (!navigation) return;
+
+      navigation.querySelectorAll('a[href]').forEach((link) => {
+        const active = isLinkActive(link, currentPage, currentHash);
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+
       const actions = header.querySelector('.hubx-nav-actions');
-      if (actions && !actions.querySelector('a[href="account.html"]')) {
-        const accountLink = document.createElement('a');
-        accountLink.href = 'account.html';
-        accountLink.className = 'hubx-link';
-        accountLink.textContent = 'Account';
-        const primaryAction = actions.querySelector('.hubx-cta');
-        actions.insertBefore(accountLink, primaryAction || null);
-      }
       let menu = header.querySelector('.hubx-mobile-menu, .phase-mobile-menu');
       if (!menu) {
         menu = document.createElement('div');
@@ -31,23 +56,37 @@
       menu.id ||= `mobile-navigation-${index + 1}`;
       if (menu.children.length === 0) {
         const seenLinks = new Set();
-        const currentPage = window.location.pathname.split('/').pop() || 'index.html';
         const linkSources = [navigation, actions].filter(Boolean);
-        linkSources.forEach((source) => source.querySelectorAll('a[href]').forEach((sourceLink) => {
-          const href = sourceLink.getAttribute('href');
-          if (!href || href === '#' || seenLinks.has(href)) return;
+        linkSources.forEach((source) =>
+          source.querySelectorAll('a[href]').forEach((sourceLink) => {
+            const href = sourceLink.getAttribute('href');
+            if (!href || href === '#' || seenLinks.has(href)) return;
+            seenLinks.add(href);
+            const link = sourceLink.cloneNode(true);
+            if (link.classList.contains('hubx-cta')) {
+              link.classList.add('mobile-cta-link');
+            }
+            const active = isLinkActive(sourceLink, currentPage, currentHash);
+            link.classList.toggle('active', active);
+            if (active) link.setAttribute('aria-current', 'page');
+            else link.removeAttribute('aria-current');
+            menu.append(link);
+          })
+        );
+
+        MOBILE_WORKSPACE_LINKS.forEach(({ href, label }) => {
+          if (seenLinks.has(href)) return;
           seenLinks.add(href);
-          const link = sourceLink.cloneNode(true);
-          if (link.classList.contains('hubx-cta')) {
-            link.classList.add('mobile-cta-link');
+          const extra = document.createElement('a');
+          extra.href = href;
+          extra.textContent = label;
+          extra.className = 'mobile-secondary-link';
+          if (currentPage === href) {
+            extra.classList.add('active');
+            extra.setAttribute('aria-current', 'page');
           }
-          const destination = new URL(link.href, window.location.href);
-          if (destination.pathname.split('/').pop() === currentPage && !destination.hash) {
-            link.classList.add('active');
-            link.setAttribute('aria-current', 'page');
-          }
-          menu.append(link);
-        }));
+          menu.append(extra);
+        });
       }
 
       let toggle = header.querySelector('.hubx-mobile-toggle');
@@ -106,21 +145,24 @@
       if (openController) closeMenu(openController, true);
     });
 
-    window.matchMedia('(min-width: 801px)').addEventListener('change', () => {
+    window.matchMedia('(min-width: 961px)').addEventListener('change', () => {
       controllers.forEach((controller) => closeMenu(controller));
+    });
+
+    window.addEventListener('hashchange', () => {
+      const nextHash = window.location.hash;
+      headers.forEach((header) => {
+        header.querySelectorAll('.hubx-nav-links a[href]').forEach((link) => {
+          const active = isLinkActive(link, currentPage, nextHash);
+          link.classList.toggle('active', active);
+          if (active) link.setAttribute('aria-current', 'page');
+          else link.removeAttribute('aria-current');
+        });
+      });
     });
   }
 
-  function normalizePlaceholders() {
-    const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = nodes.nextNode())) {
-      if (!node.parentElement?.closest('script, style')) node.nodeValue = node.nodeValue.replaceAll('\u2014', '...');
-    }
-  }
-
   function initialize() {
-    normalizePlaceholders();
     prepareNavigation();
   }
 

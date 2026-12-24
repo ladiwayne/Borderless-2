@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Borderless | Business Profile</title>
+    <meta name="description" content="Manage exporter verification details, capabilities, and structured agricultural product listings." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="hubx-body phase-body" data-phase-profile data-business-id="b1">
+    <header class="hubx-main-nav phase-nav">
+      <div class="hubx-nav-inner">
+        <a href="index.html" class="hubx-logo">
+          <span class="home-logo-mark">B</span>
+          <span>Borderless</span>
+        </a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html">Requests</a>
+          <a href="opportunities.html">Trades</a>
+          <a href="explore.html">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html">Research</a>
+        </nav>
+        <div class="hubx-nav-actions">
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
+        </div>
+      </div>
+      <div class="hubx-mobile-menu"></div>
+    </header>
+
+    <main class="phase-main">
+      <section class="phase-profile-hero">
+        <div class="phase-avatar phase-avatar-large">D</div>
+        <div>
+          <p class="phase-kicker">Business profile</p>
+          <h1 data-profile-field="name">Loading...</h1>
+          <p data-profile-field="description">Loading business information...</p>
+          <div class="phase-profile-meta">
+            <span data-profile-field="role">—</span>
+            <span>·</span>
+            <span data-profile-field="country">—</span>
+            <span>·</span>
+            <span data-profile-field="yearEstablished">—</span>
+          </div>
+        </div>
+        <div class="phase-profile-status">
+          <span>Verification status</span>
+          <strong data-profile-status>Loading</strong>
+          <small>Visible to matched counterparties</small>
+        </div>
+      </section>
+
+      <div class="phase-success" data-phase-success></div>
+      <div class="phase-error" data-phase-error></div>
+
+      <section class="phase-profile-grid">
+        <div class="phase-panel">
+          <div class="phase-panel-heading">
+            <div>
+              <p class="phase-kicker">Verification profile</p>
+              <h2>Company details &amp; contact</h2>
+            </div>
+          </div>
+          <form class="phase-profile-fields" data-profile-save-form>
+            <label>Business name<input data-profile-field="name" name="name" readonly /></label>
+            <label>Country / base market<input data-profile-field="country" name="country" readonly /></label>
+            <label>Phone / WhatsApp<input data-profile-field="phone" name="phone" type="tel" placeholder="+234 803 123 4567" /></label>
+            <label>Business email<input data-profile-field="email" name="email" type="email" placeholder="exports@company.com" /></label>
+            <label>Registration number<input data-profile-field="registrationNumber" name="registrationNumber" placeholder="CAC or local reg number" /></label>
+            <label>Export licence / NEPC<input data-profile-field="exportRegistration" name="exportRegistration" placeholder="NEPC or importer licence" /></label>
+            <label>Warehouse location<input data-profile-field="warehouseLocation" name="warehouseLocation" placeholder="City, state, country" /></label>
+            <label>Monthly capacity (MT)<input data-profile-field="monthlyCapacity" name="monthlyCapacity" placeholder="e.g. 200" /></label>
+            <label class="phase-form-wide">What you trade<textarea data-profile-field="description" name="description"></textarea></label>
+            <div class="phase-form-wide"><button class="phase-button phase-button-secondary" type="submit">Save contact &amp; details</button></div>
+          </form>
+          <form data-verification-form>
+            <button class="phase-button phase-button-primary" type="submit">Submit for verification →</button>
+            <p>Borderless reviews company registration, warehouse capacity, export credentials, and references before displaying the verified badge.</p>
+          </form>
+        </div>
+
+        <aside class="phase-panel">
+          <div class="phase-panel-heading">
+            <div>
+              <p class="phase-kicker">5-point trust check</p>
+              <h2>Verification checklist</h2>
+            </div>
+          </div>
+          <ul class="phase-verify-checklist" data-verification-checklist-panel>
+            <li class="phase-empty">Loading checklist status...</li>
+          </ul>
+          <div class="phase-capability-list">
+            <div><span>Markets served</span><strong data-profile-field="markets">—</strong></div>
+            <div><span>Product categories</span><strong data-profile-field="categories">—</strong></div>
+            <div><span>Certifications</span><strong data-profile-field="certifications">—</strong></div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="phase-panel" data-company-docs-panel>
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Supporting records</p>
+            <h2>Company documents</h2>
+          </div>
+          <span class="phase-panel-caption">PDF, PNG, JPG, CSV, or TXT · Max 5 MB</span>
+        </div>
+        <form class="phase-doc-upload-form" data-doc-upload-form data-owner-type="company">
+          <label>Document type
+            <select name="docType" required>
+              <option value="cac_certificate">Company registration (CAC)</option>
+              <option value="export_licence">Export licence / NEPC</option>
+              <option value="references">Business references</option>
+              <option value="warehouse_photo">Warehouse / site photo</option>
+              <option value="other">Other supporting document</option>
+            </select>
+          </label>
+          <label>Choose file<input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.csv,.txt" required /></label>
+          <button class="phase-button phase-button-primary" type="submit">Upload document</button>
+        </form>
+        <div class="phase-doc-list" data-doc-list>
+          <div class="phase-empty">Loading company documents...</div>
+        </div>
+      </section>
+
+      <section class="phase-panel">
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Publish supply</p>
+            <h2>Add a product listing</h2>
+          </div>
+        </div>
+        <form class="phase-form-grid" data-product-listing-form>
+          <label>Product name<input name="name" required placeholder="e.g. Hass avocado" /></label>
+          <label>Exporter name<input name="exporter" required value="Danson Tanzania Limited" /></label>
+          <label>Origin country<input name="country" required placeholder="e.g. Tanzania" /></label>
+          <label>Grade or spec<input name="grade" placeholder="e.g. Grade A" /></label>
+          <label>Price / MT (USD)<input name="price" type="number" min="0" step="0.01" placeholder="e.g. 1250" /></label>
+          <div><button class="phase-button phase-button-primary" type="submit">Publish listing →</button></div>
+        </form>
+      </section>
+
+      <section class="phase-panel">
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Published supply</p>
+            <h2>Active products</h2>
+          </div>
+          <a href="index.html#supply">View verified supply →</a>
+        </div>
+        <div class="phase-product-list" data-profile-products>
+          <div class="phase-empty">Loading products...</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="home-container">
+        <div class="home-footer-brand">
+          <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
+        </div>
+        <div class="home-footer-links">
+          <div>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
+          </div>
+          <div>
+            <strong>Network</strong>
+            <a href="companies.html">Verified companies</a>
+            <a href="explore.html">Explore feed</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+            <a href="profile.html">Business profile</a>
+          </div>
+          <div>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
+            <a href="account.html">Account</a>
+          </div>
+        </div>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
+      </div>
+    </footer>
+
+    <script src="phase1.js"></script>
+    <script>
+      const businessId = new URLSearchParams(window.location.search).get('business');
+      if (businessId) document.body.dataset.businessId = businessId;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Borderless | Explore Trade Network</title>
+    <meta name="description" content="Publish trade articles, share live corridor updates, and promote logistics, inspection, and finance services across African export corridors." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="hubx-body phase-body explore-body">
+    <header class="hubx-main-nav phase-nav">
+      <div class="hubx-nav-inner">
+        <a href="index.html" class="hubx-logo">
+          <span class="home-logo-mark">B</span>
+          <span>Borderless</span>
+        </a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation" aria-expanded="false">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html">Requests</a>
+          <a href="opportunities.html">Trades</a>
+          <a href="explore.html" class="active">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html">Research</a>
+        </nav>
+        <div class="hubx-nav-actions">
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
+        </div>
+      </div>
+      <div class="hubx-mobile-menu"></div>
+    </header>
+
+    <main class="explore-shell">
+      <section class="explore-hero">
+        <div class="explore-hero-copy">
+          <p class="phase-kicker">Trade network feed</p>
+          <h1>Explore insights, updates &amp; services.</h1>
+          <p>Read corridor playbooks, follow live exporter and buyer updates, and connect directly with logistics, inspection, and settlement providers.</p>
+        </div>
+        <div class="explore-hero-actions">
+          <div class="explore-hero-stats" aria-label="Feed summary">
+            <div><strong id="exploreStatTotal">—</strong><span>Posts</span></div>
+            <div><strong id="exploreStatArticles">—</strong><span>Articles</span></div>
+            <div><strong id="exploreStatServices">—</strong><span>Services</span></div>
+          </div>
+          <button type="button" class="phase-button phase-button-primary" id="exploreJumpComposer">Publish post</button>
+        </div>
+      </section>
+
+      <div class="explore-layout">
+        <div class="explore-main">
+          <!-- Tabbed Composer -->
+          <section class="explore-composer" id="exploreComposer" aria-label="Create a post">
+            <div class="explore-composer-head">
+              <h2>Publish to the network</h2>
+              <span class="explore-composer-hint">Visible across verified corridors</span>
+            </div>
+
+            <div class="explore-composer-tabs" role="tablist" aria-label="Post type">
+              <button type="button" class="is-active" role="tab" aria-selected="true" data-compose-type="update">Update</button>
+              <button type="button" role="tab" aria-selected="false" data-compose-type="article">Article</button>
+              <button type="button" role="tab" aria-selected="false" data-compose-type="service">Service</button>
+              <button type="button" role="tab" aria-selected="false" data-compose-type="product">Product</button>
+              <button type="button" role="tab" aria-selected="false" data-compose-type="rfq">Request</button>
+            </div>
+
+            <form id="exploreComposeForm" class="explore-compose-form" novalidate>
+              <div class="explore-fields-grid">
+                <label>
+                  <span>Your name or company</span>
+                  <input type="text" name="name" placeholder="e.g. Northstar Exporters" maxlength="100" required />
+                </label>
+                <label>
+                  <span>Role or headline</span>
+                  <input type="text" name="authorRole" placeholder="e.g. Verified exporter, Logistics partner" maxlength="80" />
+                </label>
+                <label>
+                  <span>Trade corridor (optional)</span>
+                  <input type="text" name="corridor" placeholder="e.g. Nigeria → UAE" maxlength="80" />
+                </label>
+              </div>
+
+              <!-- Article fields -->
+              <div class="explore-type-fields" data-fields-for="article" hidden>
+                <div class="explore-fields-grid">
+                  <label class="explore-span-2">
+                    <span>Article headline *</span>
+                    <input type="text" name="title" placeholder="e.g. Preparing White Sesame Lots for Jebel Ali Customs" maxlength="180" />
+                  </label>
+                  <label>
+                    <span>Category</span>
+                    <select name="category">
+                      <option value="Corridor guide">Corridor guide</option>
+                      <option value="Market insight">Market insight</option>
+                      <option value="Quality standards">Quality standards</option>
+                      <option value="Logistics & ports">Logistics &amp; ports</option>
+                      <option value="Payments & trade finance">Payments &amp; trade finance</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  <span>Short summary (optional)</span>
+                  <input type="text" name="excerpt" placeholder="One or two lines shown on the feed card" maxlength="320" />
+                </label>
+              </div>
+
+              <!-- Service fields -->
+              <div class="explore-type-fields" data-fields-for="service" hidden>
+                <div class="explore-fields-grid">
+                  <label class="explore-span-2">
+                    <span>Service name *</span>
+                    <input type="text" name="serviceName" placeholder="e.g. Apapa to Jebel Ali Dry Container Forwarding" maxlength="160" />
+                  </label>
+                  <label>
+                    <span>Service pillar</span>
+                    <select name="serviceCategory">
+                      <option value="Logistics & freight">Logistics &amp; freight</option>
+                      <option value="Quality & inspection">Quality &amp; inspection</option>
+                      <option value="Payments & finance">Payments &amp; finance</option>
+                      <option value="Market intelligence">Market intelligence</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="explore-fields-grid">
+                  <label>
+                    <span>Countries / ports covered</span>
+                    <input type="text" name="serviceRegions" placeholder="e.g. Nigeria, UAE, Kenya" maxlength="140" />
+                  </label>
+                  <label>
+                    <span>Rate or fee basis</span>
+                    <input type="text" name="serviceFee" placeholder="e.g. From $95/MT · quote on request" maxlength="100" />
+                  </label>
+                </div>
+                <div class="explore-fields-grid">
+                  <label>
+                    <span>WhatsApp / phone</span>
+                    <input type="tel" name="contactPhone" placeholder="e.g. +2348031234567" maxlength="40" />
+                  </label>
+                  <label>
+                    <span>Contact email</span>
+                    <input type="email" name="contactEmail" placeholder="e.g. ops@company.com" maxlength="120" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Product fields -->
+              <div class="explore-type-fields" data-fields-for="product" hidden>
+                <div class="explore-fields-grid">
+                  <label>
+                    <span>Commodity / product</span>
+                    <input type="text" name="productName" placeholder="e.g. White Sesame 99.5%" maxlength="80" />
+                  </label>
+                  <label>
+                    <span>Origin</span>
+                    <input type="text" name="productOrigin" placeholder="e.g. Kano, Nigeria" maxlength="60" />
+                  </label>
+                  <label>
+                    <span>Grade / indicative price</span>
+                    <input type="text" name="productPrice" placeholder="e.g. FOB Lagos · $1,380/MT" maxlength="60" />
+                  </label>
+                </div>
+              </div>
+
+              <!-- Request / RFQ fields -->
+              <div class="explore-type-fields" data-fields-for="rfq" hidden>
+                <div class="explore-fields-grid">
+                  <label>
+                    <span>Requested commodity</span>
+                    <input type="text" name="rfqCommodity" placeholder="e.g. Dried Cocoa Beans" maxlength="80" />
+                  </label>
+                  <label>
+                    <span>Quantity</span>
+                    <input type="text" name="rfqQuantity" placeholder="e.g. 50 MT" maxlength="40" />
+                  </label>
+                  <label>
+                    <span>Delivery window</span>
+                    <input type="text" name="rfqDeadline" placeholder="e.g. Within 21 days" maxlength="60" />
+                  </label>
+                </div>
+              </div>
+
+              <label>
+                <span id="exploreBodyLabel">Share an update with buyers, exporters &amp; partners *</span>
+                <textarea name="content" id="exploreBodyInput" rows="3" maxlength="6000" placeholder="Share stock readiness, port turnaround notes, market shifts, or shipment milestones..." required></textarea>
+              </label>
+
+              <!-- Media attachment -->
+              <div class="explore-media-bar">
+                <div class="explore-media-controls">
+                  <label class="explore-upload-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                    <span>Upload image</span>
+                    <input type="file" id="exploreImageInput" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden />
+                  </label>
+                  <button type="button" class="explore-preset-toggle" id="explorePresetToggle">Choose cover photo</button>
+                  <span class="explore-media-note">PNG, JPG or WebP · max 3 MB</span>
+                </div>
+
+                <div class="explore-preset-imgs" id="explorePresetGrid" hidden>
+                  <button type="button" data-preset-img="/assets/trade-meeting.jpg" title="Trade briefing">
+                    <img src="/assets/trade-meeting.jpg" alt="Trade meeting" />
+                  </button>
+                  <button type="button" data-preset-img="/assets/exporter-woman.jpg" title="Exporter feature">
+                    <img src="/assets/exporter-woman.jpg" alt="Exporter" />
+                  </button>
+                  <button type="button" data-preset-img="/assets/farmers-coop.jpg" title="Cooperative harvest">
+                    <img src="/assets/farmers-coop.jpg" alt="Farmers cooperative" />
+                  </button>
+                  <button type="button" data-preset-img="/assets/hero-trade.jpg" title="Port logistics">
+                    <img src="/assets/hero-trade.jpg" alt="Container port" />
+                  </button>
+                  <button type="button" data-preset-img="/assets/sesame.jpg" title="Sesame commodity">
+                    <img src="/assets/sesame.jpg" alt="White sesame" />
+                  </button>
+                  <button type="button" data-preset-img="/assets/cocoa.jpg" title="Cocoa commodity">
+                    <img src="/assets/cocoa.jpg" alt="Cocoa beans" />
+                  </button>
+                </div>
+
+                <div class="explore-image-preview" id="exploreImagePreview" hidden>
+                  <img id="exploreImagePreviewEl" src="" alt="Selected cover preview" />
+                  <button type="button" id="exploreImageClear" aria-label="Remove image">Remove</button>
+                </div>
+              </div>
+
+              <div class="explore-compose-feedback" id="exploreComposeFeedback" hidden role="status"></div>
+
+              <div class="explore-compose-footer">
+                <span class="explore-compose-meta" id="exploreComposeMeta">Tip: Include your corridor and grade so the right partners respond faster.</span>
+                <button type="submit" class="phase-button phase-button-primary" id="exploreSubmitBtn">Publish update</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- Filter & Search -->
+          <section class="explore-filter-bar" aria-label="Filter feed">
+            <div class="explore-tabs" role="tablist" aria-label="Feed categories">
+              <button type="button" class="is-active" data-filter-type="all">All</button>
+              <button type="button" data-filter-type="article">Articles</button>
+              <button type="button" data-filter-type="update">Updates</button>
+              <button type="button" data-filter-type="service">Services</button>
+              <button type="button" data-filter-type="product">Products</button>
+              <button type="button" data-filter-type="rfq">Requests</button>
+            </div>
+            <div class="explore-search-row">
+              <input type="search" id="exploreSearchInput" placeholder="Search articles, services, corridors, or companies..." aria-label="Search feed" />
+              <select id="exploreSortSelect" aria-label="Sort posts">
+                <option value="latest">Latest</option>
+                <option value="liked">Most liked</option>
+                <option value="discussed">Most discussed</option>
+              </select>
+            </div>
+          </section>
+
+          <!-- Feed Stream -->
+          <section class="explore-stream" id="exploreFeedStream" aria-live="polite">
+            <div class="phase-empty">Loading trade feed...</div>
+          </section>
+        </div>
+
+        <!-- Right Sticky Sidebar -->
+        <aside class="explore-sidebar" aria-label="Network directory and shortcuts">
+          <div class="explore-side-card">
+            <p class="phase-kicker">Contribute</p>
+            <h3>Share your expertise</h3>
+            <p>Help buyers and exporters move faster with corridor insights, live stock updates, or trade service listings.</p>
+            <div class="explore-quick-actions">
+              <button type="button" data-quick-compose="article">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                <span>Write an article</span>
+              </button>
+              <button type="button" data-quick-compose="update">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Post an update</span>
+              </button>
+              <button type="button" data-quick-compose="service">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                <span>Promote a service</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="explore-side-card">
+            <div class="explore-side-head">
+              <h3>Corridors &amp; topics</h3>
+              <button type="button" class="explore-clear-topic" id="exploreClearTopic" hidden>Clear</button>
+            </div>
+            <div class="explore-topic-list">
+              <button type="button" data-topic="Nigeria">Nigeria → UAE</button>
+              <button type="button" data-topic="Sesame">Sesame</button>
+              <button type="button" data-topic="Cocoa">Cocoa</button>
+              <button type="button" data-topic="Inspection">Inspection</button>
+              <button type="button" data-topic="Logistics">Logistics</button>
+              <button type="button" data-topic="LC">Settlement &amp; LC</button>
+              <button type="button" data-topic="Avocado">Fresh produce</button>
+              <button type="button" data-topic="AfCFTA">AfCFTA</button>
+            </div>
+          </div>
+
+          <div class="explore-side-card">
+            <div class="explore-side-head">
+              <h3>Service providers</h3>
+              <a href="opportunities.html">Trades →</a>
+            </div>
+            <div class="explore-partner-list" id="explorePartners">
+              <p class="explore-side-empty">Loading partners...</p>
+            </div>
+          </div>
+
+          <div class="explore-side-card">
+            <div class="explore-side-head">
+              <h3>Verified contributors</h3>
+              <a href="companies.html">All →</a>
+            </div>
+            <div class="explore-contributor-list" id="exploreContributors">
+              <p class="explore-side-empty">Loading companies...</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Article Reader Modal -->
+    <div class="explore-modal" id="articleModal" role="dialog" aria-modal="true" aria-labelledby="articleModalTitle" hidden>
+      <div class="explore-modal-backdrop" data-close-modal></div>
+      <div class="explore-modal-sheet">
+        <div class="explore-modal-bar">
+          <span class="explore-modal-kicker" id="articleModalKicker">Article</span>
+          <button type="button" class="explore-modal-close" data-close-modal aria-label="Close article">Close ×</button>
+        </div>
+        <div class="explore-modal-content" id="articleModalContent"></div>
+      </div>
+    </div>
+
+    <div class="explore-toast" id="exploreToast" role="status" aria-live="polite" hidden></div>
+
+    <footer class="home-footer">
+      <div class="home-container">
+        <div class="home-footer-brand">
+          <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
+        </div>
+        <div class="home-footer-links">
+          <div>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
+          </div>
+          <div>
+            <strong>Network</strong>
+            <a href="explore.html">Explore feed</a>
+            <a href="companies.html">Verified companies</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+          </div>
+          <div>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
+            <a href="account.html">Account</a>
+          </div>
+        </div>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
+      </div>
+    </footer>
+
+    <script src="explore.js"></script>
+  </body>
+</html>

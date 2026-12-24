@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Borderless | Research Results</title>
+    <meta name="description" content="Track research request progress and review verified matched companies." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="hubx-body phase-body research-body" data-research-results>
+    <header class="hubx-main-nav phase-nav">
+      <div class="hubx-nav-inner">
+        <a href="index.html" class="hubx-logo">
+          <span class="home-logo-mark">B</span>
+          <span>Borderless</span>
+        </a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html">Requests</a>
+          <a href="opportunities.html">Trades</a>
+          <a href="explore.html">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html" class="active">Research</a>
+        </nav>
+        <div class="hubx-nav-actions">
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
+        </div>
+      </div>
+      <div class="hubx-mobile-menu"></div>
+    </header>
+
+    <main class="phase-main research-page">
+      <section class="phase-page-heading phase-heading-compact">
+        <div>
+          <p class="phase-kicker">Research request</p>
+          <h1 data-request-heading>Loading your request...</h1>
+          <p data-request-details>Loading search details...</p>
+        </div>
+        <span class="research-status" data-request-status>Loading</span>
+      </section>
+
+      <p class="research-message" data-research-page-message role="status"></p>
+
+      <section class="research-step-track" aria-label="Research progress">
+        <div class="research-step is-complete" data-research-step><span>01</span><strong>Request received</strong></div>
+        <div class="research-step" data-research-step><span>02</span><strong>Team research</strong></div>
+        <div class="research-step" data-research-step><span>03</span><strong>Company matches</strong></div>
+        <div class="research-step"><span>04</span><strong>Contact &amp; act</strong></div>
+      </section>
+
+      <section class="phase-panel research-pending" data-research-pending>
+        <p class="phase-kicker">Research in progress</p>
+        <h2>A Borderless researcher is reviewing the corridor.</h2>
+        <p>Our team verifies company fit, market coverage, and export credentials before publishing your shortlist.</p>
+        <p class="research-response-target" data-request-response-target></p>
+        <div class="research-request-controls" data-request-controls hidden>
+          <button class="research-button research-button-secondary" type="button" data-toggle-request-edit>Edit request</button>
+          <button class="research-button research-remove-button" type="button" data-cancel-request>Cancel request</button>
+        </div>
+        <form class="research-edit-form" data-request-edit hidden>
+          <label>Search for<select name="type"><option value="buyers">Buyers</option><option value="suppliers">Exporters</option></select></label>
+          <label>Product or category<input name="product" required /></label>
+          <label>Target market<input name="market" required /></label>
+          <label>Origin market<input name="origin" /></label>
+          <label>HS code<input name="hsCode" inputmode="numeric" /></label>
+          <button class="research-button research-button-primary" type="submit">Save changes</button>
+        </form>
+        <a class="research-button research-button-secondary" href="account.html">View my requests</a>
+      </section>
+
+      <section class="phase-panel research-results-panel" data-research-results-content hidden>
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Research complete</p>
+            <h2>Matched companies</h2>
+          </div>
+          <a href="account.html">Saved companies &amp; requests →</a>
+        </div>
+        <div class="research-filters">
+          <label>Search companies<input type="search" data-results-search placeholder="Company, product, or market" /></label>
+          <label>Type<select data-results-type><option value="all">Buyers and exporters</option><option value="buyer">Buyers</option><option value="supplier">Exporters</option></select></label>
+          <label>Country<select data-results-country><option value="all">All countries</option></select></label>
+          <label>Trade activity<select data-results-activity><option value="all">All activity</option><option value="high">High</option><option value="medium">Medium</option><option value="emerging">Emerging</option></select></label>
+        </div>
+        <p class="research-data-note">Activity levels reflect recorded trade opportunities. Match reasons and review dates are provided by the Borderless research team.</p>
+        <div class="research-result-head"><span>Company</span><span>Products &amp; markets</span><span>Activity</span><span>Actions</span></div>
+        <div class="research-results-list" data-research-results-list></div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="home-container">
+        <div class="home-footer-brand">
+          <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
+        </div>
+        <div class="home-footer-links">
+          <div>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
+          </div>
+          <div>
+            <strong>Network</strong>
+            <a href="companies.html">Verified companies</a>
+            <a href="explore.html">Explore feed</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+            <a href="profile.html">Business profile</a>
+          </div>
+          <div>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
+            <a href="account.html">Account</a>
+          </div>
+        </div>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
+      </div>
+    </footer>
+
+    <script src="phase1.js"></script>
+    <script src="research.js"></script>
+  </body>
+</html>

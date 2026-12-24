@@ -1,49 +1,185 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Borderless | Account</title>
-  <link rel="stylesheet" href="styles.css" />
-  <script src="theme.js"></script>
-</head>
-<body class="hubx-body phase-body research-body" data-account-page>
-  <header class="hubx-main-nav phase-nav">
-    <div class="hubx-nav-inner">
-      <a href="index.html" class="hubx-logo"><span class="home-logo-mark">B</span>Borderless</a>
-      <button class="hubx-mobile-toggle" data-phase-nav-toggle type="button">Menu</button>
-      <nav class="hubx-nav-links"><a href="index.html">Explore</a><a href="companies.html">Companies</a><a href="sourcing-hub.html">Research</a><a href="rfqs.html">RFQs</a><a href="opportunities.html">Opportunities</a></nav>
-      <div class="hubx-nav-actions"><a class="hubx-link" href="account.html">Account</a><a class="hubx-cta" href="sourcing-hub.html">New search</a></div>
-    </div>
-    <div class="phase-mobile-menu"><a href="index.html">Explore</a><a href="companies.html">Companies</a><a href="sourcing-hub.html">Research</a><a href="rfqs.html">RFQs</a><a href="opportunities.html">Opportunities</a><a href="account.html">Account</a></div>
-  </header>
-  <div class="hubx-sub-nav"><div class="hubx-nav-inner hubx-sub-nav-inner"><a class="active" href="account.html">Account</a><a href="#requests">My requests</a><a href="#saved">Saved companies</a></div></div>
-  <main class="phase-main research-page">
-    <section class="phase-panel account-auth-panel" data-account-auth>
-      <div class="phase-panel-heading"><div><p class="phase-kicker">Borderless account</p><h2>Sign in to keep your research together.</h2></div></div>
-      <div class="account-auth-tabs" role="tablist" aria-label="Account access"><button class="active" type="button" data-account-mode="login" aria-selected="true">Sign in</button><button type="button" data-account-mode="register" aria-selected="false">Create account</button></div>
-      <form class="account-auth-form" data-account-login>
-        <label>Email<input type="email" name="email" autocomplete="email" required /></label>
-        <label>Password<input type="password" name="password" autocomplete="current-password" required /></label>
-        <button class="research-button research-button-primary" type="submit">Sign in</button>
-      </form>
-      <form class="account-auth-form" data-account-register hidden>
-        <label>Your name<input name="name" autocomplete="name" minlength="2" required /></label>
-        <label>Email<input type="email" name="email" autocomplete="email" required /></label>
-        <label>Password<input type="password" name="password" autocomplete="new-password" minlength="10" required /></label>
-        <button class="research-button research-button-primary" type="submit">Create account</button>
-      </form>
-      <p class="research-message" data-account-auth-message role="status"></p>
-    </section>
-    <div data-account-content hidden>
-    <div class="account-session-bar"><p data-account-identity></p><button class="research-button research-button-secondary" type="button" data-account-logout>Sign out</button></div>
-    <section class="phase-page-heading phase-heading-compact"><div><p class="phase-kicker">Your account</p><h1>Requests and saved companies</h1><p>Keep your research history and company shortlist together.</p></div><a class="research-button research-button-primary" href="sourcing-hub.html">Start a search</a></section>
-    <section class="phase-panel" id="requests"><div class="phase-panel-heading"><div><p class="phase-kicker">Search history</p><h2>My research requests</h2></div></div><div class="research-request-list" data-account-requests><p class="research-empty">Loading requests</p></div></section>
-    <section class="phase-panel" id="saved"><div class="phase-panel-heading"><div><p class="phase-kicker">Your shortlist</p><h2>Saved companies</h2></div></div><div class="account-saved-list" data-account-saved><p class="research-empty">Loading saved companies</p></div></section>
-    <section class="phase-panel" id="introductions"><div class="phase-panel-heading"><div><p class="phase-kicker">Tracked follow-up</p><h2>Introduction requests</h2></div></div><div class="account-introductions-list" data-account-introductions><p class="research-empty">Loading introduction requests</p></div></section>
-    </div>
-  </main>
-  <script src="phase1.js"></script>
-  <script src="research.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Borderless | Account</title>
+    <meta name="description" content="Sign in to manage your market research requests, saved companies, and tracked introductions." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="hubx-body phase-body research-body" data-account-page>
+    <header class="hubx-main-nav phase-nav">
+      <div class="hubx-nav-inner">
+        <a href="index.html" class="hubx-logo">
+          <span class="home-logo-mark">B</span>
+          <span>Borderless</span>
+        </a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html">Requests</a>
+          <a href="opportunities.html">Trades</a>
+          <a href="explore.html">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html">Research</a>
+        </nav>
+        <div class="hubx-nav-actions">
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
+        </div>
+      </div>
+      <div class="hubx-mobile-menu"></div>
+    </header>
+
+    <main class="phase-main research-page">
+      <section class="phase-panel account-auth-panel" data-account-auth>
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Borderless account</p>
+            <h2>Sign in with email or phone code.</h2>
+          </div>
+        </div>
+        <div class="account-auth-tabs" role="tablist" aria-label="Account access">
+          <button class="active" type="button" data-account-mode="otp" aria-selected="true">OTP code</button>
+          <button type="button" data-account-mode="login" aria-selected="false">Password</button>
+          <button type="button" data-account-mode="register" aria-selected="false">Create account</button>
+        </div>
+
+        <form class="account-auth-form" data-account-otp-request>
+          <label>Email or WhatsApp phone<input type="text" name="identifier" placeholder="name@company.com or +2348031234567" required /></label>
+          <label>Full name (for new accounts)<input type="text" name="name" placeholder="Your name" maxlength="100" /></label>
+          <label>Role<select name="role"><option value="buyer">Buyer / importer</option><option value="supplier">Exporter / supplier</option></select></label>
+          <label>Linked company (optional)<select name="companyId" data-account-company-select><option value="">Select company later...</option></select></label>
+          <button class="research-button research-button-primary" type="submit">Send verification code</button>
+        </form>
+
+        <form class="account-auth-form" data-account-otp-verify hidden>
+          <p class="account-otp-sent" data-account-otp-hint></p>
+          <div class="account-otp-preview" data-account-otp-preview hidden></div>
+          <label>6-digit verification code<input type="text" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required /></label>
+          <div class="account-otp-actions">
+            <button class="research-button research-button-primary" type="submit">Verify &amp; sign in</button>
+            <button class="research-button research-button-secondary" type="button" data-account-otp-reset>Use a different email/phone</button>
+          </div>
+        </form>
+
+        <form class="account-auth-form" data-account-login hidden>
+          <label>Work email<input type="email" name="email" autocomplete="email" placeholder="name@company.com" required /></label>
+          <label>Password<input type="password" name="password" autocomplete="current-password" required /></label>
+          <button class="research-button research-button-primary" type="submit">Sign in</button>
+        </form>
+
+        <form class="account-auth-form" data-account-register hidden>
+          <label>Full name<input name="name" autocomplete="name" minlength="2" placeholder="Your name" required /></label>
+          <label>Work email<input type="email" name="email" autocomplete="email" placeholder="name@company.com" required /></label>
+          <label>Role<select name="role"><option value="buyer">Buyer / importer</option><option value="supplier">Exporter / supplier</option></select></label>
+          <label>Linked company (optional)<select name="companyId" data-account-company-select><option value="">Select company later...</option></select></label>
+          <label>Password<input type="password" name="password" autocomplete="new-password" minlength="10" placeholder="At least 10 characters" required /></label>
+          <button class="research-button research-button-primary" type="submit">Create account</button>
+        </form>
+        <p class="research-message" data-account-auth-message role="status"></p>
+      </section>
+
+      <div data-account-content hidden>
+        <div class="account-session-bar">
+          <div>
+            <p data-account-identity></p>
+            <small class="account-role-meta" data-account-role-meta></small>
+          </div>
+          <button class="research-button research-button-secondary" type="button" data-account-logout>Sign out</button>
+        </div>
+
+        <section class="phase-panel account-company-panel">
+          <div class="phase-panel-heading">
+            <div>
+              <p class="phase-kicker">Role &amp; company binding</p>
+              <h2 data-account-company-heading>Your linked company</h2>
+            </div>
+            <div class="account-workspace-links" data-account-workspace-links></div>
+          </div>
+          <form class="account-bind-form" data-account-company-form>
+            <label>Bind to one company
+              <select name="companyId" data-account-company-bind-select required>
+                <option value="">Choose your company...</option>
+              </select>
+            </label>
+            <button class="research-button research-button-secondary" type="submit">Update linked company</button>
+          </form>
+          <div class="account-ops-claim" data-account-ops-claim hidden>
+            <div>
+              <strong>Borderless Ops access</strong>
+              <small data-account-ops-note></small>
+            </div>
+            <form class="account-ops-form" data-account-ops-form>
+              <input type="password" name="accessCode" placeholder="Ops access code" data-account-ops-code hidden />
+              <button class="research-button research-button-primary" type="submit" data-account-ops-btn>Claim Ops role</button>
+            </form>
+          </div>
+          <p class="research-message" data-account-company-message role="status"></p>
+        </section>
+
+        <section class="phase-page-heading phase-heading-compact">
+          <div>
+            <p class="phase-kicker">Your account</p>
+            <h1>Requests and saved companies</h1>
+            <p>Keep your market research history, saved counterparties, and managed introductions together in one view.</p>
+          </div>
+          <a class="research-button research-button-primary" href="sourcing-hub.html">New research request</a>
+        </section>
+        <section class="phase-panel" id="requests">
+          <div class="phase-panel-heading"><div><p class="phase-kicker">Search history</p><h2>My research requests</h2></div></div>
+          <div class="research-request-list" data-account-requests><p class="research-empty">Loading research requests...</p></div>
+        </section>
+        <section class="phase-panel" id="saved">
+          <div class="phase-panel-heading"><div><p class="phase-kicker">Shortlist</p><h2>Saved companies</h2></div></div>
+          <div class="account-saved-list" data-account-saved><p class="research-empty">Loading saved companies...</p></div>
+        </section>
+        <section class="phase-panel" id="introductions">
+          <div class="phase-panel-heading"><div><p class="phase-kicker">Follow-up</p><h2>Introduction requests</h2></div></div>
+          <div class="account-introductions-list" data-account-introductions><p class="research-empty">Loading introduction requests...</p></div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="home-footer">
+      <div class="home-container">
+        <div class="home-footer-brand">
+          <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
+        </div>
+        <div class="home-footer-links">
+          <div>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
+          </div>
+          <div>
+            <strong>Network</strong>
+            <a href="companies.html">Verified companies</a>
+            <a href="explore.html">Explore feed</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+            <a href="profile.html">Business profile</a>
+          </div>
+          <div>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
+            <a href="account.html">Account</a>
+          </div>
+        </div>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
+      </div>
+    </footer>
+
+    <script src="phase1.js"></script>
+    <script src="research.js"></script>
+  </body>
 </html>

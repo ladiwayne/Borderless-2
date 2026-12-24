@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Borderless | Trade Tracker</title>
+    <meta name="description" content="Follow accepted quotes across eight milestones from contracting and quality inspection through delivery and partner settlement." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="hubx-body phase-body">
+    <header class="hubx-main-nav phase-nav">
+      <div class="hubx-nav-inner">
+        <a href="index.html" class="hubx-logo">
+          <span class="home-logo-mark">B</span>
+          <span>Borderless</span>
+        </a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html">Requests</a>
+          <a class="active" href="opportunities.html">Trades</a>
+          <a href="explore.html">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html">Research</a>
+        </nav>
+        <div class="hubx-nav-actions">
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
+        </div>
+      </div>
+      <div class="hubx-mobile-menu"></div>
+    </header>
+
+    <main class="phase-main">
+      <section class="phase-page-heading phase-heading-compact">
+        <div>
+          <p class="phase-kicker">Shared trade tracker</p>
+          <h1>Track every trade from quote to settlement.</h1>
+          <p>Review accepted pricing, current milestone, next responsible party, lab inspection status, partner service quotes, and the full audit record.</p>
+        </div>
+        <div class="phase-heading-actions">
+          <a class="phase-button phase-button-secondary" href="dashboard.html">Trade scorecard</a>
+          <a class="phase-button phase-button-primary" href="rfqs.html#request">Post request →</a>
+        </div>
+      </section>
+
+      <div class="phase-error" data-phase-error></div>
+
+      <section class="phase-opportunity-layout">
+        <div>
+          <div class="phase-filter-bar phase-filter-bar-single">
+            <select data-opportunity-status aria-label="Filter trades by stage">
+              <option value="all">All trade stages</option>
+              <option value="quote_accepted">Quote accepted</option>
+              <option value="contracting">Contract and terms</option>
+              <option value="inspection">Inspection</option>
+              <option value="cargo_ready">Cargo ready</option>
+              <option value="in_transit">In transit</option>
+              <option value="arrived">At destination</option>
+              <option value="delivered">Delivered</option>
+              <option value="settled">Settled</option>
+              <option value="matching">Back to matching</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <span class="phase-filter-note">The Borderless trade team logs stage changes, inspection gates, and partner handoffs.</span>
+          </div>
+          <div class="phase-opportunity-list" data-opportunity-board>
+            <div class="phase-empty">Loading active trades...</div>
+          </div>
+        </div>
+
+        <aside class="phase-panel phase-opportunity-detail" data-opportunity-detail>
+          <div class="phase-detail-placeholder">
+            <span>Select a trade</span>
+            <h2>Review milestones and updates</h2>
+            <p>Choose any trade on the left to inspect parties, current stage, quality findings, partner quotes, and message history.</p>
+          </div>
+          <form class="phase-message-form" data-message-form>
+            <input placeholder="Add a trade update or note" aria-label="Trade update or note" />
+            <button type="submit">Post note</button>
+          </form>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="home-container">
+        <div class="home-footer-brand">
+          <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
+        </div>
+        <div class="home-footer-links">
+          <div>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
+          </div>
+          <div>
+            <strong>Network</strong>
+            <a href="companies.html">Verified companies</a>
+            <a href="explore.html">Explore feed</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+            <a href="profile.html">Business profile</a>
+          </div>
+          <div>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
+            <a href="account.html">Account</a>
+          </div>
+        </div>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
+      </div>
+    </footer>
+
+    <script src="phase1.js"></script>
+    <script>
+      const opportunityId = new URLSearchParams(window.location.search).get('opportunity');
+      if (opportunityId) window.addEventListener('load', () => window.loadPhaseOpportunity?.(opportunityId));
+    </script>
+  </body>
+</html>

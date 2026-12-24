@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Borderless | Trade with clarity</title>
-    <meta name="description" content="Borderless marketplace, RFQ board, and sourcing hub" />
-    <meta property="og:title" content="Borderless" />
-    <meta property="og:description" content="Borderless marketplace, RFQ board, and sourcing hub" />
+    <title>Borderless | Verified African Commodity Trade</title>
+    <meta name="description" content="Source verified African agricultural commodities, estimate landed tariffs, compare exporter quotes, and track inspection, freight, and settlement in one record." />
+    <meta property="og:title" content="Borderless | Verified African Commodity Trade" />
+    <meta property="og:description" content="Verified buyer demand, matched African exporters, tariff & landed cost calculator, pre-shipment quality checks, and tracked delivery." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body class="borderless-home">
@@ -17,325 +17,524 @@
       <div class="hubx-nav-inner">
         <a href="index.html" class="hubx-logo home-logo">
           <span class="home-logo-mark">B</span>
-          <span class="home-logo-brand">Borderless<small>African Trade Network</small></span>
+          <span>Borderless</span>
         </a>
-        <button class="hubx-mobile-toggle" type="button" data-nav-toggle="mobileMenuHome" aria-label="Open navigation">Menu</button>
-        <nav class="hubx-nav-links">
-          <a href="index.html#marketplace" class="nav-link">Marketplace</a>
-          <a href="rfqs.html" class="nav-link">RFQ Board</a>
-          <a href="index.html#marketInsights" class="nav-link">Market Insights</a>
-          <a href="sourcing-hub.html" class="nav-link">Sourcing Hub</a>
-          <a href="companies.html" class="nav-link">Companies</a>
-          <a href="opportunities.html" class="nav-link">Opportunities</a>
-          <a href="simulation.html" class="nav-link">Simulation</a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html">Requests</a>
+          <a href="opportunities.html">Trades</a>
+          <a href="explore.html">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html">Research</a>
         </nav>
         <div class="hubx-nav-actions">
-          <a href="dashboard.html" class="hubx-link">Workspace</a>
-          <a href="onboarding.html" class="hubx-cta">Start trading <span>→</span></a>
+          <button type="button" class="hubx-notif-btn" id="notifBellBtn" aria-label="Export notifications" title="Export notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-unread-badge" id="notifUnreadBadge" style="display: none;">0</span>
+          </button>
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
         </div>
       </div>
-      <div id="mobileMenuHome" class="hubx-mobile-menu">
-        <a href="index.html#marketplace">Marketplace</a>
-        <a href="rfqs.html">RFQ Board</a>
-        <a href="index.html#marketInsights">Market Insights</a>
-        <a href="sourcing-hub.html">Sourcing Hub</a>
-        <a href="companies.html">Companies</a>
-        <a href="opportunities.html">Opportunities</a>
-        <a href="simulation.html">Simulation</a>
-        <a href="dashboard.html">Workspace</a>
-        <a href="account.html">Account</a>
-        <a href="onboarding.html" class="mobile-cta-link">Start trading</a>
-      </div>
+      <div id="mobileMenuHome" class="hubx-mobile-menu"></div>
     </header>
 
     <main>
-      <!-- Hero Section with Background Image -->
-      <section class="home-hero" id="platform" style="background-image: linear-gradient(135deg, rgba(8, 24, 21, 0.94) 0%, rgba(8, 24, 21, 0.82) 48%, rgba(13, 143, 112, 0.38) 100%), url('assets/hero-trade.jpg');">
-        <div class="home-hero-glow"></div>
-        <div class="home-container home-hero-grid">
-          <div class="home-hero-copy">
-            <p class="home-eyebrow"><span></span> Operating System for African Cross-Border Trade</p>
-            <h1>Move African goods<br /><em>across borders.</em></h1>
-            <p class="home-hero-lead">Borderless connects verified buyers, certified exporters, and agricultural demand across Africa in one clear operating workspace. Accelerate transactions from first signal to certified port delivery.</p>
-            <div class="home-actions" id="start">
-              <a href="index.html#marketplace" class="home-button home-button-accent">Explore Marketplace <span>↗</span></a>
-              <a href="rfqs.html" class="home-button home-button-secondary">Browse Active RFQs <span>→</span></a>
-              <a href="sourcing-hub.html" class="home-text-link">Live Sourcing Corridors <span>→</span></a>
-            </div>
-            <div class="home-proof">
-              <strong>01</strong>
-              <span>Discover. Verify. Move.<br />Streamlined in 3 connected stages.</span>
-            </div>
+      <section class="cookbook-hero" id="platform">
+        <div class="cookbook-hero-inner">
+          <h1>Verified African supply, matched to real demand.</h1>
+          <p class="cookbook-hero-lead">Post a structured buyer request, compare vetted exporter quotes, and track inspection, freight, and settlement in one shared record.</p>
+          <form class="home-search" data-home-request-shortcut role="search">
+            <label class="visually-hidden" for="homeProductSearch">Commodity to source</label>
+            <span class="home-search-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </span>
+            <input id="homeProductSearch" name="product" type="search" placeholder="Search a commodity, e.g. white sesame or cocoa" autocomplete="off" />
+            <button type="submit" aria-label="Start a buyer request" title="Start a buyer request">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m13 6 6 6-6 6" />
+              </svg>
+            </button>
+          </form>
+          <div class="cookbook-hero-quick" aria-label="Popular commodities">
+            <span>Popular:</span>
+            <button type="button" data-hero-commodity="White sesame">White sesame</button>
+            <button type="button" data-hero-commodity="Cocoa beans">Cocoa</button>
+            <button type="button" data-hero-commodity="Hass avocado">Avocado</button>
+            <button type="button" data-hero-commodity="Raw cashew">Cashew</button>
           </div>
-          <div class="home-hero-art" aria-label="Agricultural goods prepared for export">
-            <img src="assets/hero-trade.jpg" alt="A large international export warehouse" />
-            <div class="home-art-card">
-              <span class="home-live-dot"></span>
-              <div>
-                <strong>Live trade corridor</strong>
-                <small>East Africa → Rotterdam</small>
-              </div>
-              <b>15 MT Reefer</b>
-            </div>
-            <div class="home-art-stamp">SOURCE<br />WITH TRUST</div>
+          <div class="cookbook-hero-ctas">
+            <a href="onboarding.html?role=buyer" class="hero-cta-primary">Buyer sign up →</a>
+            <a href="onboarding.html?role=supplier" class="hero-cta-secondary">Exporter sign up</a>
+            <a href="#tariff" class="hero-cta-link">Tariff calculator</a>
           </div>
-        </div>
-        <div class="home-scroll-cue">Scroll to explore <span>↓</span></div>
-      </section>
-
-      <!-- Intro Stats Section with Background Image -->
-      <section class="home-intro home-container" style="background-image: linear-gradient(180deg, rgba(9, 27, 24, 0.93) 0%, rgba(9, 27, 24, 0.87) 100%), url('assets/market.jpg');">
-        <p class="home-eyebrow home-eyebrow-dark"><span></span> Unified African Trade Infrastructure</p>
-        <div class="home-intro-grid">
-          <h2>From first discovery<br />to destination port.</h2>
-          <p>Global trade is too important to be fragmented across spreadsheets and informal chats. Borderless brings verified suppliers, laboratory quality specs, RFQs, and live corridor logistics into a single, high-trust system.</p>
-        </div>
-        <div class="home-stat-row">
-          <div><strong>1,284</strong><span>active commodity listings</span></div>
-          <div><strong>312</strong><span>open buyer RFQ tenders</span></div>
-          <div><strong>42</strong><span>connected export markets</span></div>
-          <div><strong>24/7</strong><span>AI market intelligence</span></div>
         </div>
       </section>
 
-      <!-- The Borderless Toolkit / Products Section with Visual Image Cards -->
-      <section class="home-products home-container" id="products">
-        <div class="home-section-heading">
+      <div class="cookbook-tabs-bar">
+        <nav class="home-discovery-tabs" aria-label="Explore sections">
+          <a class="active" href="#workflows">Overview</a>
+          <a href="#supply">Verified supply</a>
+          <a href="#market">Price benchmarks</a>
+          <a href="#tariff">Tariff calculator</a>
+          <a href="#people">People behind supply</a>
+          <a href="#journey">How a trade moves</a>
+          <a href="rfqs.html">Open requests</a>
+        </nav>
+      </div>
+
+      <section class="cookbook-section" id="workflows">
+        <div class="cookbook-section-head">
           <div>
-            <p class="home-eyebrow home-eyebrow-dark"><span></span> The Borderless Toolkit</p>
-            <h2>Everything you need<br />to move trade.</h2>
+            <h2>Start from your side of the trade</h2>
+            <p>Connecting international buyers, African exporters, and independent inspection and logistics teams.</p>
           </div>
-          <p>Three focused products. One synchronized view of commodity supply, buyer demand, and corridor logistics.</p>
+          <a href="dashboard.html" class="cookbook-section-link">View trade scorecard →</a>
         </div>
-        <div class="home-product-grid">
-          <a href="index.html#marketplace" class="home-product-card home-product-card-tall">
-            <div class="home-product-image">
-              <img src="assets/avocado.jpg" alt="Hass avocado export ready produce" />
-              <span class="home-product-badge">01 / 03</span>
+        <div class="cookbook-featured-grid">
+          <a href="rfqs.html#request" id="buyers" class="cookbook-card">
+            <div class="cookbook-card-media">
+              <img src="assets/trade-meeting.jpg" alt="African export director and international buyer reviewing commodity samples and shipping agreements" referrerPolicy="no-referrer" />
             </div>
-            <div class="home-product-info">
-              <span class="home-product-kicker">Live Commodity Board</span>
-              <h3>Marketplace</h3>
-              <p>Find verified agricultural products from exporters ready to ship with transparent benchmark pricing.</p>
-              <b class="home-product-cta">Browse listings <span>↗</span></b>
-            </div>
-          </a>
-          <a href="rfqs.html" class="home-product-card home-product-card-dark">
-            <div class="home-product-image">
-              <img src="assets/sesame.jpg" alt="White sesame seed export lot" />
-              <span class="home-product-badge">02 / 03</span>
-            </div>
-            <div class="home-product-info">
-              <span class="home-product-kicker">Buyer Demand Board</span>
-              <h3>RFQ Board</h3>
-              <p>Turn qualified buying tenders into fast, certified negotiations under standardized FOB and CFR terms.</p>
-              <b class="home-product-cta">View buyer requests <span>↗</span></b>
+            <div class="cookbook-card-body">
+              <span class="cookbook-card-meta">For buyers · Step 1</span>
+              <h3>Post a purchase requirement</h3>
+              <p>Share commodity, grade, volume, destination port, Incoterm, and target price. Our team reviews the brief and matches 3 to 5 vetted exporters.</p>
+              <span class="cookbook-card-action">Create buyer request →</span>
             </div>
           </a>
-          <a href="sourcing-hub.html" class="home-product-card home-product-card-photo">
-            <div class="home-product-image">
-              <img src="assets/market.jpg" alt="Active sourcing hub market" />
-              <span class="home-product-badge">03 / 03</span>
+
+          <a href="onboarding.html?role=supplier" id="exporters" class="cookbook-card">
+            <div class="cookbook-card-media">
+              <img src="assets/exporter-woman.jpg" alt="African businesswoman exporter inspecting bagged export grain lots with a digital tablet in a modern warehouse" referrerPolicy="no-referrer" />
             </div>
-            <div class="home-product-info">
-              <span class="home-product-kicker">Corridor Execution</span>
-              <h3>Sourcing Hub</h3>
-              <p>Monitor container movements, partner counterparties, and operational status from dispatch to port.</p>
-              <b class="home-product-cta">Enter the hub <span>↗</span></b>
+            <div class="cookbook-card-body">
+              <span class="cookbook-card-meta">For exporters · Step 2</span>
+              <h3>Verify your export company</h3>
+              <p>Submit company registration, export credentials, warehouse details, and trade references to qualify for matched buyer requests.</p>
+              <span class="cookbook-card-action">Register as exporter →</span>
+            </div>
+          </a>
+
+          <a href="opportunities.html" class="cookbook-card">
+            <div class="cookbook-card-media">
+              <img src="assets/hero-trade.jpg" alt="West African maritime container port terminal loading export cargo at golden hour" referrerPolicy="no-referrer" />
+            </div>
+            <div class="cookbook-card-body">
+              <span class="cookbook-card-meta">Shared tracker · Step 3</span>
+              <h3>Track quality and shipment</h3>
+              <p>Follow all eight milestones from quote acceptance through pre-shipment lab inspection, freight booking, and licensed partner settlement.</p>
+              <span class="cookbook-card-action">Open trade tracker →</span>
             </div>
           </a>
         </div>
       </section>
 
-      <!-- 3-Stage Connected Trade Engine (Reduced from 9 stages to 3 stages) -->
-      <section class="home-journey home-container" id="journey">
-        <div class="home-section-heading">
+      <section class="cookbook-section" id="supply">
+        <div class="cookbook-section-head">
           <div>
-            <p class="home-eyebrow home-eyebrow-dark"><span></span> The Borderless Trade Engine</p>
-            <h2>One transaction.<br />Three connected stages.</h2>
+            <h2>Verified supply and price alerts</h2>
+            <p>Browse current listings, set target price alerts, or ask Trade Copilot about specifications and negotiation terms.</p>
           </div>
-          <p>We condensed cross-border agricultural trade into three high-velocity, trust-verified stages—from first harvest signal to certified port delivery and settlement.</p>
+          <a href="profile.html" class="cookbook-section-link">Publish a listing →</a>
         </div>
-        <div class="home-journey-grid-3">
+        <div class="cookbook-supply-filters">
+          <input id="marketSearch" type="search" placeholder="Filter by commodity, exporter, or spec" aria-label="Filter commodities, exporters, or specification grades" />
+          <select id="marketRegion" aria-label="Filter by region">
+            <option value="all">All origins</option>
+            <option value="east-africa">East Africa</option>
+            <option value="west-africa">West Africa</option>
+            <option value="southern-africa">Southern Africa</option>
+            <option value="mediterranean">Mediterranean</option>
+          </select>
+          <select id="marketGrade" aria-label="Filter by specification grade">
+            <option value="all">All spec grades</option>
+            <option value="99.5% purity">99.5% purity</option>
+            <option value="Grade A">Grade A</option>
+            <option value="W240">W240</option>
+            <option value="Premium beans">Premium beans</option>
+            <option value="Export ready">Export ready</option>
+            <option value="Feed grade">Feed grade</option>
+          </select>
+          <select id="marketSort" aria-label="Sort commodity listings">
+            <option value="featured">Featured order</option>
+            <option value="price-low">Price: Low to high</option>
+            <option value="price-high">Price: High to low</option>
+          </select>
+        </div>
+        <div class="cookbook-spec-filters" id="marketSpecChips" role="group" aria-label="Quick specification grade filters">
+          <button type="button" class="cookbook-spec-chip active" data-spec-grade="all" aria-pressed="true">All grades</button>
+          <button type="button" class="cookbook-spec-chip" data-spec-grade="99.5% purity" aria-pressed="false">99.5% purity</button>
+          <button type="button" class="cookbook-spec-chip" data-spec-grade="Grade A" aria-pressed="false">Grade A</button>
+          <button type="button" class="cookbook-spec-chip" data-spec-grade="W240" aria-pressed="false">W240</button>
+          <button type="button" class="cookbook-spec-chip" data-spec-grade="Premium beans" aria-pressed="false">Premium beans</button>
+          <button type="button" class="cookbook-spec-chip" data-spec-grade="Export ready" aria-pressed="false">Export ready</button>
+          <button type="button" class="cookbook-spec-chip" data-spec-grade="Feed grade" aria-pressed="false">Feed grade</button>
+        </div>
+        <div id="marketGrid" class="v2-product-grid" aria-live="polite">
+          <div class="phase-empty">Loading verified supply catalog...</div>
+        </div>
+      </section>
+
+      <section class="home-market" id="market">
+        <div class="home-market-bench-col">
+          <div class="cookbook-section-head">
+            <div>
+              <h2>Reference price benchmarks</h2>
+              <p>Corridor pricing paired with instant threshold alerts.</p>
+            </div>
+          </div>
+          <div class="home-market-board">
+            <div class="home-board-head">
+              <span>Corridor benchmark</span>
+              <span>USD / MT</span>
+            </div>
+            <div class="home-market-item">
+              <span class="home-market-thumb"><img src="assets/sesame.jpg" alt="White sesame seeds" referrerPolicy="no-referrer" /></span>
+              <div><strong>White sesame · Nigeria → UAE</strong><small>99.5% purity · 50 kg export bags</small></div>
+              <b>$740 <small>/ MT</small></b>
+              <button type="button" class="price-alert-toggle-btn" data-commodity-id="p2" data-commodity-name="White Sesame" data-commodity-price="740" title="Configure price alert">
+                <span class="alert-btn-text">Set alert</span>
+              </button>
+            </div>
+            <div class="home-market-item">
+              <span class="home-market-thumb"><img src="assets/avocado.jpg" alt="Hass avocado export crates" referrerPolicy="no-referrer" /></span>
+              <div><strong>Hass avocado · Tanzania → EU</strong><small>Danson Tanzania · Grade A</small></div>
+              <b>$1,250 <small>/ MT</small></b>
+              <button type="button" class="price-alert-toggle-btn" data-commodity-id="p1" data-commodity-name="Hass Avocado" data-commodity-price="1250" title="Configure price alert">
+                <span class="alert-btn-text">Set alert</span>
+              </button>
+            </div>
+            <div class="home-market-item">
+              <span class="home-market-thumb"><img src="assets/maize.jpg" alt="Yellow maize kernels" referrerPolicy="no-referrer" /></span>
+              <div><strong>Yellow maize · Rift Valley</strong><small>Feed grade · CFR Mombasa</small></div>
+              <b>$560 <small>/ MT</small></b>
+              <button type="button" class="price-alert-toggle-btn" data-commodity-id="p6" data-commodity-name="Yellow Maize" data-commodity-price="560" title="Configure price alert">
+                <span class="alert-btn-text">Set alert</span>
+              </button>
+            </div>
+            <a href="rfqs.html" class="home-board-footer">View open buyer requests <span>→</span></a>
+          </div>
+          <p class="cookbook-settlement-note"><strong>How settlement works:</strong> Borderless coordinates company verification, inspection booking, and partner freight quotes. Licensed payment partners handle all client funds; Borderless never holds balances.</p>
+        </div>
+
+        <div class="home-market-insights" id="marketInsights">
+          <div class="home-insights-top">
+            <div class="home-insights-badge">
+              <strong>Weekly market pulse</strong>
+              <span class="home-insights-powered">Trade brief</span>
+            </div>
+            <button type="button" class="home-insights-refresh" id="refreshInsightsBtn" aria-label="Refresh market brief" title="Refresh weekly trade trends">
+              <span class="refresh-spinner" id="refreshSpinner" aria-hidden="true">↻</span>
+              <span>Refresh</span>
+            </button>
+          </div>
+          <div class="home-insights-body" id="insightsBody">
+            <div class="home-insights-loading" id="insightsLoading">
+              <div class="home-insights-skeleton-line short"></div>
+              <div class="home-insights-skeleton-line"></div>
+              <div class="home-insights-skeleton-line medium"></div>
+            </div>
+            <div class="home-insights-content" id="insightsContent" style="display: none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cookbook-section" id="tariff">
+        <div class="cookbook-section-head">
+          <div>
+            <h2>Tariff &amp; landed cost calculator</h2>
+            <p>Estimate CIF value, indicative import duties under key trade agreements, VAT, and total landed cost per metric ton.</p>
+          </div>
+          <button type="button" class="tariff-reset-btn" id="tariffResetBtn">Reset defaults</button>
+        </div>
+
+        <div class="tariff-layout">
+          <form class="tariff-form-card" id="tariffCalculatorForm" autocomplete="off">
+            <div class="tariff-field-grid">
+              <label class="tariff-field-wide">
+                <span>Commodity &amp; HS code</span>
+                <select id="tariffCommodity">
+                  <option value="sesame">White sesame seeds (HS 1207.40)</option>
+                  <option value="avocado">Fresh Hass avocados (HS 0804.40)</option>
+                  <option value="cocoa">Raw cocoa beans (HS 1801.00)</option>
+                  <option value="coffee">Green coffee beans (HS 0901.11)</option>
+                  <option value="cashew">Raw cashew nuts (HS 0801.31)</option>
+                  <option value="maize">Yellow maize (HS 1005.90)</option>
+                  <option value="rice">Milled long-grain rice (HS 1006.30)</option>
+                  <option value="pulses">Dried pulses / beans (HS 0713.90)</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Origin country</span>
+                <select id="tariffOrigin">
+                  <option value="Nigeria">Nigeria</option>
+                  <option value="Tanzania">Tanzania</option>
+                  <option value="Kenya">Kenya</option>
+                  <option value="Ghana">Ghana</option>
+                  <option value="Côte d'Ivoire">Côte d'Ivoire</option>
+                  <option value="Ethiopia">Ethiopia</option>
+                  <option value="South Africa">South Africa</option>
+                  <option value="Morocco">Morocco</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Destination market</span>
+                <select id="tariffDestination">
+                  <option value="uae">UAE (Jebel Ali · GCC)</option>
+                  <option value="eu">European Union (Rotterdam)</option>
+                  <option value="uk">United Kingdom (Felixstowe)</option>
+                  <option value="india">India (Nhava Sheva)</option>
+                  <option value="usa">United States (Savannah)</option>
+                  <option value="china">China (Qingdao)</option>
+                  <option value="afcfta">Intra-Africa (AfCFTA corridor)</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Volume (MT)</span>
+                <input id="tariffVolume" type="number" min="1" step="1" value="40" />
+              </label>
+
+              <label>
+                <span>FOB price (USD / MT)</span>
+                <input id="tariffPrice" type="number" min="10" step="5" value="740" />
+              </label>
+
+              <label>
+                <span>Freight est. (USD / MT)</span>
+                <input id="tariffFreight" type="number" min="0" step="5" value="95" />
+              </label>
+
+              <label>
+                <span>Insurance (%)</span>
+                <input id="tariffInsurance" type="number" min="0" max="10" step="0.05" value="0.35" />
+              </label>
+
+              <label>
+                <span>Import duty (%) <em class="tariff-auto-tag" id="tariffDutySource">Indicative</em></span>
+                <input id="tariffDutyRate" type="number" min="0" max="100" step="0.1" value="0" />
+              </label>
+
+              <label>
+                <span>Import VAT / levy (%)</span>
+                <input id="tariffVatRate" type="number" min="0" max="40" step="0.5" value="5" />
+              </label>
+            </div>
+            <p class="tariff-disclaimer">Rates are indicative planning estimates incorporating preferential origin schedules (AfCFTA, AGOA, EU EPA/EBA, GCC). Final assessment is confirmed with your licensed customs broker against exact HS subheadings and certificate of origin.</p>
+          </form>
+
+          <aside class="tariff-summary-card" aria-live="polite">
+            <div class="tariff-summary-top">
+              <span class="tariff-hs-label" id="tariffHsBadge">HS 1207.40 · Nigeria → UAE</span>
+              <span class="tariff-agreement-label" id="tariffAgreementLabel">GCC standard schedule</span>
+            </div>
+
+            <div class="tariff-total-block">
+              <span class="tariff-total-caption">Estimated total landed cost</span>
+              <strong class="tariff-total-amount" id="tariffTotalLanded">$35,193</strong>
+              <span class="tariff-unit-landed" id="tariffLandedPerMt">$879.83 / MT landed</span>
+            </div>
+
+            <dl class="tariff-breakdown">
+              <div><dt>FOB cargo value</dt><dd id="tariffOutFob">$29,600</dd></div>
+              <div><dt>Freight estimate</dt><dd id="tariffOutFreight">$3,800</dd></div>
+              <div><dt>Cargo insurance</dt><dd id="tariffOutInsurance">$117</dd></div>
+              <div class="tariff-row-subtotal"><dt>CIF customs value</dt><dd id="tariffOutCif">$33,517</dd></div>
+              <div><dt>Import duty (<span id="tariffOutDutyPct">0%</span>)</dt><dd id="tariffOutDuty">$0</dd></div>
+              <div><dt>VAT &amp; port levies (<span id="tariffOutVatPct">5%</span>)</dt><dd id="tariffOutVat">$1,676</dd></div>
+            </dl>
+
+            <div class="tariff-savings-note" id="tariffSavingsNote">
+              <strong>Preferential tariff check:</strong> Compare origin agreements or adjust the duty rate override for your shipment.
+            </div>
+
+            <a href="rfqs.html#request" id="tariffRequestLink" class="phase-button phase-button-primary tariff-cta-btn">Request quote for this corridor →</a>
+          </aside>
+        </div>
+      </section>
+
+      <section class="cookbook-section" id="people">
+        <div class="cookbook-section-head">
+          <div>
+            <h2>People behind every shipment</h2>
+            <p>Long-term trade is built with real growers, warehouse managers, cooperative leaders, and commercial teams on both sides of the port.</p>
+          </div>
+          <a href="companies.html" class="cookbook-section-link">Meet verified companies →</a>
+        </div>
+        <div class="cookbook-people-grid">
+          <article class="cookbook-people-card">
+            <div class="cookbook-people-media">
+              <img src="assets/farmers-harvest.jpg" alt="African smallholder farmers sorting freshly harvested golden-white sesame seeds on a woven tray" referrerPolicy="no-referrer" />
+            </div>
+            <div class="cookbook-people-body">
+              <span class="cookbook-card-meta">Farmgate &amp; harvest quality</span>
+              <h3>Direct relationships with grower groups</h3>
+              <p>Cleaning, drying, and grading begin at origin farms. Verified exporters trace lots back to smallholder cooperatives so moisture and purity specs hold up at lab inspection.</p>
+            </div>
+          </article>
+
+          <article class="cookbook-people-card">
+            <div class="cookbook-people-media">
+              <img src="assets/farmers-coop.jpg" alt="African agricultural cooperative farmers and female quality coordinator smiling beside crates of sorted export avocados" referrerPolicy="no-referrer" />
+            </div>
+            <div class="cookbook-people-body">
+              <span class="cookbook-card-meta">Aggregation &amp; field verification</span>
+              <h3>Cooperative leads and quality inspectors</h3>
+              <p>Local field coordinators verify export-ready volumes, packhouse hygiene, and grading documentation alongside independent inspectors before containers are sealed for dispatch.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="cookbook-section" id="journey">
+        <div class="cookbook-section-head">
+          <div>
+            <h2>How a trade moves</h2>
+            <p>Eight accountable milestones across three stages—with one mandatory quality gate before any shipment leaves port.</p>
+          </div>
+          <a href="opportunities.html" class="cookbook-section-link">Inspect live trades →</a>
+        </div>
+
+        <div class="trade-flow-grid" aria-label="Eight-step trade workflow grouped into three stages">
           <!-- Stage 1 -->
-          <article class="home-stage-card stage-card-1">
-            <div class="home-stage-bg" style="background-image: url('assets/coffee.jpg');"></div>
-            <div class="home-stage-overlay"></div>
-            <div class="home-stage-content">
-              <div class="home-stage-header">
-                <span class="home-stage-num">01</span>
-                <span class="home-stage-pill">Signal &amp; Match</span>
-              </div>
-              <h3>Discover &amp; Match</h3>
-              <p class="home-stage-lead">Instant visibility into live commodity volumes, harvest availability, and verified buyer demand.</p>
-              <ul class="home-stage-points">
-                <li><span>✦</span> Real-time benchmark pricing across 6 core African agricultural commodities</li>
-                <li><span>✦</span> Direct matching between East/West African exporters and qualified global buyers</li>
-                <li><span>✦</span> AI-powered market pulse and weekly corridor demand analysis</li>
-              </ul>
-              <div class="home-stage-action">
-                <a href="index.html#marketplace" class="home-stage-link">Browse live listings <span>→</span></a>
-              </div>
+          <article class="trade-flow-stage is-stage-1">
+            <div class="trade-flow-stage-top">
+              <span class="trade-flow-stage-kicker">Stage 1 · Steps 01–03</span>
+              <h3>Request &amp; match</h3>
+              <p>Verified demand meets vetted exporters with comparable pricing.</p>
             </div>
+
+            <ol class="trade-flow-steps">
+              <li class="trade-flow-step">
+                <span class="trade-flow-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                </span>
+                <div>
+                  <strong>01 · Buyer request</strong>
+                  <small>Grade, volume, port, Incoterm &amp; target price</small>
+                </div>
+              </li>
+              <li class="trade-flow-step">
+                <span class="trade-flow-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M14.5 19a4 4 0 0 1 6 0"/></svg>
+                </span>
+                <div>
+                  <strong>02 · Manual match</strong>
+                  <small>Ops selects 3–5 verified exporters &amp; attaches benchmark</small>
+                </div>
+              </li>
+              <li class="trade-flow-step">
+                <span class="trade-flow-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8"/><path d="M8 14h5"/></svg>
+                </span>
+                <div>
+                  <strong>03 · Comparable quotes</strong>
+                  <small>Exporters return firm offers with readiness dates</small>
+                </div>
+              </li>
+            </ol>
+
+            <a href="rfqs.html#request" class="trade-flow-link">Post a buyer request →</a>
           </article>
 
           <!-- Stage 2 -->
-          <article class="home-stage-card stage-card-2">
-            <div class="home-stage-bg" style="background-image: url('assets/sesame.jpg');"></div>
-            <div class="home-stage-overlay"></div>
-            <div class="home-stage-content">
-              <div class="home-stage-header">
-                <span class="home-stage-num">02</span>
-                <span class="home-stage-pill">Trust &amp; Contract</span>
-              </div>
-              <h3>Verify &amp; Transact</h3>
-              <p class="home-stage-lead">Turn informal inquiries into binding, audit-ready trade contracts with verified counterparties.</p>
-              <ul class="home-stage-points">
-                <li><span>✦</span> Rigorous business verification (KYC/KYB, SENASA &amp; KEBS registration)</li>
-                <li><span>✦</span> Certified lab inspection specs (SGS reports, moisture &amp; purity profiles)</li>
-                <li><span>✦</span> Standardized RFQ agreements with transparent FOB/CFR pricing</li>
-              </ul>
-              <div class="home-stage-action">
-                <a href="rfqs.html" class="home-stage-link">Explore active RFQs <span>→</span></a>
-              </div>
+          <article class="trade-flow-stage is-stage-2">
+            <div class="trade-flow-stage-top">
+              <span class="trade-flow-stage-kicker">Stage 2 · Steps 04–05</span>
+              <h3>Contract &amp; quality gate</h3>
+              <p>Accepted quotes open a shared trade record verified before loading.</p>
             </div>
+
+            <ol class="trade-flow-steps">
+              <li class="trade-flow-step">
+                <span class="trade-flow-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 20 8-8a2.8 2.8 0 0 0-4-4L8 16v4h4Z"/><path d="M14 6l4 4"/></svg>
+                </span>
+                <div>
+                  <strong>04 · Contract &amp; terms</strong>
+                  <small>Both sides confirm specs, Incoterms &amp; payment method</small>
+                </div>
+              </li>
+              <li class="trade-flow-step is-gate">
+                <span class="trade-flow-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+                </span>
+                <div>
+                  <strong>05 · Pre-shipment inspection</strong>
+                  <small>Independent lab report &amp; CoA attached to the trade</small>
+                </div>
+              </li>
+            </ol>
+
+            <div class="trade-flow-gate-note">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span><strong>Quality gate:</strong> If goods fail inspection, dispatch stops and the request returns to step 02 matching.</span>
+            </div>
+
+            <a href="rfqs.html" class="trade-flow-link">Compare exporter quotes →</a>
           </article>
 
           <!-- Stage 3 -->
-          <article class="home-stage-card stage-card-3">
-            <div class="home-stage-bg" style="background-image: url('assets/hero-trade.jpg');"></div>
-            <div class="home-stage-overlay"></div>
-            <div class="home-stage-content">
-              <div class="home-stage-header">
-                <span class="home-stage-num">03</span>
-                <span class="home-stage-pill">Logistics &amp; Escrow</span>
-              </div>
-              <h3>Move &amp; Settle</h3>
-              <p class="home-stage-lead">End-to-end execution from packing house to destination port with milestone-based clearance.</p>
-              <ul class="home-stage-points">
-                <li><span>✦</span> Reefer container bookings and continuous cold-chain temperature telemetry</li>
-                <li><span>✦</span> Automated export documentation (Bill of Lading, phytosanitary certs)</li>
-                <li><span>✦</span> Secure cross-border escrow release upon SGS destination inspection</li>
-              </ul>
-              <div class="home-stage-action">
-                <a href="sourcing-hub.html" class="home-stage-link">Open Sourcing Hub <span>→</span></a>
-              </div>
+          <article class="trade-flow-stage is-stage-3">
+            <div class="trade-flow-stage-top">
+              <span class="trade-flow-stage-kicker">Stage 3 · Steps 06–08</span>
+              <h3>Ship &amp; settle</h3>
+              <p>Signed partners execute freight, customs clearance, and settlement.</p>
             </div>
+
+            <ol class="trade-flow-steps">
+              <li class="trade-flow-step">
+                <span class="trade-flow-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h20"/><path d="M4 17l1.5-5h13L20 17"/><path d="M7 12V7h10v5"/><path d="M12 4v3"/></svg>
+                </span>
+                <div>
+                  <strong>06 · Freight &amp; dispatch</strong>
+                  <small>Partner forwarder moves cargo &amp; uploads B/L</small>
+                </div>
+              </li>
+              <li class="trade-flow-step">
+                <span class="trade-flow-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <div>
+                  <strong>07 · Delivery confirmed</strong>
+                  <small>Buyer verifies arrival &amp; destination documents</small>
+                </div>
+              </li>
+              <li class="trade-flow-step">
+                <span class="trade-flow-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg>
+                </span>
+                <div>
+                  <strong>08 · Direct settlement</strong>
+                  <small>LC or CAD settled via a licensed financial partner</small>
+                </div>
+              </li>
+            </ol>
+
+            <a href="opportunities.html" class="trade-flow-link">Open trade tracker →</a>
           </article>
         </div>
-      </section>
 
-      <!-- Services / Operator Section with Background Image -->
-      <section class="home-services" id="services" style="background-image: linear-gradient(90deg, rgba(8, 24, 21, 0.96) 0%, rgba(8, 24, 21, 0.88) 60%, rgba(8, 24, 21, 0.72) 100%), url('assets/sourcing-team.jpg');">
-        <div class="home-container">
-          <div class="home-section-heading home-services-heading">
-            <div>
-              <p class="home-eyebrow"><span></span> Built for the People Moving Trade</p>
-              <h2>Clarity for every<br /><em>kind of operator.</em></h2>
-            </div>
-            <p>Whether you source, sell, or coordinate movement, Borderless gives your next operational decision a stronger starting point.</p>
+        <div class="trade-flow-foot">
+          <div class="trade-flow-foot-copy">
+            <strong>Built for transparent accountability</strong>
+            <span>Every stage change, inspection result, document upload, and partner quote is timestamped for both sides. Borderless never holds client funds.</span>
           </div>
-          <div class="home-service-list">
-            <article>
-              <span>01</span>
-              <div>
-                <h3>For buyers</h3>
-                <p>Compare supply origin benchmarks, publish structured RFQs, and build an audited shortlist without losing context.</p>
-                <a href="rfqs.html">Find supply <span>→</span></a>
-              </div>
-            </article>
-            <article>
-              <span>02</span>
-              <div>
-                <h3>For exporters</h3>
-                <p>Put certified product lots in front of vetted buyers and convert seasonal harvest availability into firm purchase orders.</p>
-                <a href="index.html#marketplace">List your products <span>→</span></a>
-              </div>
-            </article>
-            <article>
-              <span>03</span>
-              <div>
-                <h3>For trade teams</h3>
-                <p>Keep market discovery, partner communications, and shipping milestones aligned in one real-time workspace.</p>
-                <a href="sourcing-hub.html">Open Sourcing Hub <span>→</span></a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- Market Pulse & Gemini AI Market Insights -->
-      <section class="home-market home-container" id="marketplace">
-        <div class="home-market-copy">
-          <p class="home-eyebrow home-eyebrow-dark"><span></span> Real-Time Signals</p>
-          <h2>See the signal<br />behind the supply.</h2>
-          <p>Fresh listings, urgent buyer tenders, and on-the-ground intelligence help you act with certainty before the market shifts.</p>
-          <div class="home-market-copy-actions">
-            <a href="index.html#products" class="home-button home-button-dark">Browse live listings <span>↗</span></a>
-            <a href="opportunities.html" class="home-button home-button-secondary">Matched Deals <span>→</span></a>
-          </div>
-        </div>
-
-        <div class="home-market-board-column">
-          <!-- Latest Activity Board -->
-          <div class="home-market-board">
-            <div class="home-board-head">
-              <span>Latest Trade Activity</span>
-              <span>Updated just now</span>
-            </div>
-            <div class="home-market-item">
-              <span class="home-market-thumb"><img src="assets/avocado.jpg" alt="Hass avocado" /></span>
-              <div><strong>Hass Avocado</strong><small>Danson Tanzania · Grade A</small></div>
-              <b>+$1,250 <small>/ MT</small></b>
-            </div>
-            <div class="home-market-item">
-              <span class="home-market-thumb"><img src="assets/sesame.jpg" alt="White sesame" /></span>
-              <div><strong>White sesame seed</strong><small>Buyer request · FOB Lagos</small></div>
-              <b class="home-market-tag">URGENT</b>
-            </div>
-            <div class="home-market-item">
-              <span class="home-market-thumb"><img src="assets/maize.jpg" alt="Yellow maize" /></span>
-              <div><strong>Yellow maize</strong><small>Rift Valley Produce · Kenya</small></div>
-              <b>+$560 <small>/ MT</small></b>
-            </div>
-            <a href="rfqs.html" class="home-board-footer">View all market activity <span>→</span></a>
-          </div>
-
-          <!-- Market Insights: Gemini-analyzed weekly market trends below .home-market-board -->
-          <div class="home-market-insights" id="marketInsights">
-            <div class="home-insights-top">
-              <div class="home-insights-badge">
-                <span class="home-insights-sparkle">✦</span>
-                <strong>Market Insights</strong>
-                <span class="home-insights-powered">Gemini AI</span>
-              </div>
-              <button type="button" class="home-insights-refresh" id="refreshInsightsBtn" aria-label="Refresh Insights" title="Refresh weekly trade trends">
-                <span class="refresh-spinner" id="refreshSpinner">↻</span>
-                <span>Refresh Trends</span>
-              </button>
-            </div>
-
-            <div class="home-insights-body" id="insightsBody">
-              <div class="home-insights-loading" id="insightsLoading">
-                <div class="home-insights-skeleton-line short"></div>
-                <div class="home-insights-skeleton-line"></div>
-                <div class="home-insights-skeleton-line medium"></div>
-              </div>
-              <div class="home-insights-content" id="insightsContent" style="display: none;"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Final Call to Action Section with Background Image -->
-      <section class="home-final-cta" id="contact" style="background-image: linear-gradient(135deg, rgba(8, 35, 29, 0.94) 0%, rgba(13, 143, 112, 0.88) 100%), url('assets/hero-trade.jpg');">
-        <div class="home-container">
-          <p class="home-eyebrow"><span></span> Your next move starts here</p>
-          <h2>Trade with less noise.<br /><em>Move with more certainty.</em></h2>
-          <p>Join the network connecting the next generation of global trade with verified African agricultural producers and buyers.</p>
-          <div class="home-actions">
-            <a href="onboarding.html" class="home-button home-button-accent">Start trading now <span>↗</span></a>
-            <a href="mailto:hello@borderless.trade" class="home-text-link">Talk to our sourcing team <span>→</span></a>
+          <div class="trade-flow-foot-actions">
+            <a href="explore.html" class="trade-flow-btn-secondary">Explore trade feed</a>
+            <a href="rfqs.html#request" class="trade-flow-btn-primary">Start a request →</a>
           </div>
         </div>
       </section>
@@ -345,31 +544,111 @@
       <div class="home-container">
         <div class="home-footer-brand">
           <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
-          <p>The operating system for African cross-border trade.</p>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
         </div>
         <div class="home-footer-links">
           <div>
-            <strong>Markets</strong>
-            <a href="index.html#marketplace">Marketplace</a>
-            <a href="rfqs.html">RFQ Board</a>
-            <a href="index.html#marketInsights">Market Insights</a>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
           </div>
           <div>
             <strong>Network</strong>
-            <a href="companies.html">Verified Companies</a>
-            <a href="sourcing-hub.html">Sourcing Hub</a>
-            <a href="opportunities.html">Opportunities</a>
+            <a href="companies.html">Verified companies</a>
+            <a href="explore.html">Explore feed</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+            <a href="profile.html">Business profile</a>
           </div>
           <div>
-            <strong>Operations</strong>
-            <a href="dashboard.html">Workspace</a>
-            <a href="simulation.html">Trade Simulator</a>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
             <a href="account.html">Account</a>
           </div>
         </div>
-        <small>© 2026 Borderless. Built for clear, verified African trade.</small>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
       </div>
     </footer>
+
+    <!-- In-App Export Notification Drawer -->
+    <div id="notifDrawer" class="borderless-drawer notif-drawer" aria-hidden="true">
+      <div class="drawer-backdrop" id="notifDrawerBackdrop"></div>
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <div>
+            <h3 class="drawer-title">Trade notifications</h3>
+            <p class="drawer-subtitle">Shipment milestones, tender updates, and price alert triggers</p>
+          </div>
+          <button type="button" class="drawer-close-btn" id="notifDrawerClose" aria-label="Close notifications">✕</button>
+        </div>
+        <div class="drawer-actions-bar">
+          <div class="notif-tabs" id="notifTabs">
+            <button type="button" class="notif-tab-btn active" data-notif-filter="all">All (<span id="notifCountAll">0</span>)</button>
+            <button type="button" class="notif-tab-btn" data-notif-filter="stage_update">Trades</button>
+            <button type="button" class="notif-tab-btn" data-notif-filter="rfq_activity">Requests</button>
+            <button type="button" class="notif-tab-btn" data-notif-filter="service_update">Services</button>
+          </div>
+          <div class="drawer-sub-actions">
+            <button type="button" class="drawer-text-btn" id="markAllReadBtn">Mark all read</button>
+          </div>
+        </div>
+        <div class="drawer-body" id="notifListContainer"></div>
+      </div>
+    </div>
+
+    <!-- Live Toast Stack -->
+    <div id="toastStack" class="borderless-toast-stack" aria-live="polite"></div>
+
+    <!-- Price Alert Threshold Modal -->
+    <div id="priceAlertModal" class="borderless-modal-overlay" aria-hidden="true" style="display: none;">
+      <div class="borderless-modal-card">
+        <div class="modal-header">
+          <div class="modal-title-wrap">
+            <h3>Set price alert</h3>
+          </div>
+          <button type="button" class="modal-close-btn" id="priceAlertModalClose" aria-label="Close price alert dialog">✕</button>
+        </div>
+        <form id="priceAlertForm">
+          <input type="hidden" id="alertCommodityId" />
+          <div class="modal-field">
+            <label>Commodity</label>
+            <div class="modal-static-val" id="alertCommodityName">Hass Avocado</div>
+          </div>
+          <div class="modal-field">
+            <label>Current reference price</label>
+            <div class="modal-static-val modal-price-val" id="alertCurrentPrice">$1,250 / MT</div>
+          </div>
+          <div class="modal-field">
+            <label for="alertCondition">Trigger condition</label>
+            <select id="alertCondition" class="modal-select">
+              <option value="below">At or below target price (≤)</option>
+              <option value="above">At or above target price (≥)</option>
+            </select>
+          </div>
+          <div class="modal-field">
+            <label for="alertTargetPrice">Target price (USD / MT)</label>
+            <div class="modal-input-group">
+              <span class="input-prefix">$</span>
+              <input type="number" id="alertTargetPrice" class="modal-input" required min="10" step="5" />
+              <span class="input-suffix">/ MT</span>
+            </div>
+            <div class="modal-quick-presets">
+              <button type="button" class="preset-btn" data-preset="-5">-5%</button>
+              <button type="button" class="preset-btn" data-preset="-10">-10%</button>
+              <button type="button" class="preset-btn" data-preset="+5">+5%</button>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="alertRemoveBtn" style="display: none;">Remove alert</button>
+            <button type="submit" class="btn-primary" id="alertSaveBtn">Save alert</button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <script src="theme.js"></script>
     <script src="app.js"></script>

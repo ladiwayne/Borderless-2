@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Borderless | Buyer Requests</title>
+    <meta name="description" content="Post structured buyer requests, compare verified exporter quotes, and initiate tracked cross-border trades." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="hubx-body">
+    <header class="hubx-main-nav">
+      <div class="hubx-nav-inner">
+        <a href="index.html" class="hubx-logo">
+          <span class="home-logo-mark">B</span>
+          <span>Borderless</span>
+        </a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html" class="active">Requests</a>
+          <a href="opportunities.html">Trades</a>
+          <a href="explore.html">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html">Research</a>
+        </nav>
+        <div class="hubx-nav-actions">
+          <button type="button" class="hubx-notif-btn" id="notifBellBtn" aria-label="Export notifications" title="Export notifications">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-unread-badge" id="notifUnreadBadge" style="display: none;">0</span>
+          </button>
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
+        </div>
+      </div>
+      <div class="hubx-mobile-menu"></div>
+    </header>
+
+    <main class="v2-main">
+      <section class="v2-hero v2-hero-tight">
+        <div>
+          <p class="v2-kicker">Buyer requests</p>
+          <h1>Verified demand. Comparable quotes.</h1>
+          <p class="v2-lead">Share your purchase brief once. Borderless checks specifications, attaches a price benchmark, and matches 3 to 5 vetted exporters to quote.</p>
+        </div>
+        <div class="v2-hero-metric">
+          <strong>Request → Trade</strong>
+          <span>Quote, inspection, freight, settlement</span>
+        </div>
+      </section>
+
+      <section class="phase-inline-action-panel" id="request">
+        <div>
+          <p class="phase-kicker">New buyer request</p>
+          <h2>Describe a purchase requirement</h2>
+          <p>Include target grade, volume, destination port, and Incoterm so exporters can return firm, apples-to-apples pricing.</p>
+        </div>
+        <form class="phase-rfq-form" data-rfq-creation-form>
+          <label>Buyer company<select name="buyerBusinessId" required aria-label="Verified buyer business"><option value="">Loading verified buyers...</option></select></label>
+          <label>Commodity<input name="title" list="catalogProductList" required aria-label="Commodity" placeholder="e.g. White sesame" /><datalist id="catalogProductList"></datalist></label>
+          <label>Grade or spec<input name="grade" aria-label="Grade" placeholder="e.g. 99.5% purity" /></label>
+          <div class="phase-spec-hint phase-rfq-wide" data-spec-hint hidden></div>
+          <label>Volume (MT)<input name="qty" required type="number" min="0.01" step="0.01" aria-label="Volume in metric tons" placeholder="e.g. 40" /></label>
+          <label>Origin country<input name="origin" required aria-label="Origin country" placeholder="e.g. Nigeria" /></label>
+          <label>Destination country<input name="destination" required aria-label="Destination country" placeholder="e.g. UAE" /></label>
+          <label>Destination port<input name="destinationPort" aria-label="Destination port" placeholder="e.g. Jebel Ali" /></label>
+          <label>Packaging<input name="packaging" aria-label="Packaging" placeholder="e.g. 50 kg PP bags" /></label>
+          <label>Incoterm<select name="incoterm" aria-label="Preferred Incoterm"><option value="FOB">FOB</option><option value="CFR">CFR</option><option value="CIF">CIF</option><option value="FCA">FCA</option><option value="EXW">EXW</option></select></label>
+          <label>Target price / MT<input name="targetPrice" required type="number" min="0.01" step="0.01" aria-label="Target price per metric ton" placeholder="e.g. 740" /></label>
+          <label>Currency<select name="currency" aria-label="Price currency"><option value="USD">USD</option><option value="EUR">EUR</option><option value="AED">AED</option><option value="NGN">NGN</option></select></label>
+          <label>Delivery window<input name="deliveryWindow" aria-label="Delivery window" placeholder="e.g. 1–15 March" /></label>
+          <label class="phase-rfq-wide">Quality and commercial terms<textarea name="description" placeholder="Moisture limits, purity, lab tests, inspection requirements, and payment terms" aria-label="Quality and commercial terms"></textarea></label>
+          <button class="phase-button phase-button-primary" type="submit">Submit for review →</button>
+        </form>
+        <div class="phase-success" data-phase-success role="status" aria-live="polite"></div>
+        <div class="phase-error" data-phase-error role="alert"></div>
+      </section>
+
+      <section class="rfq-workspace-tabs-wrap" aria-label="Requests workspace view">
+        <div class="rfq-workspace-tabs" role="tablist">
+          <button type="button" class="rfq-tab active" role="tab" aria-selected="true" data-rfq-tab="all">All requests</button>
+          <button type="button" class="rfq-tab" role="tab" aria-selected="false" data-rfq-tab="buyer">My requests &amp; compare</button>
+          <button type="button" class="rfq-tab" role="tab" aria-selected="false" data-rfq-tab="supplier">Matched requests (Supplier)</button>
+        </div>
+
+        <div class="rfq-workspace-picker" data-rfq-picker="buyer" hidden>
+          <label>Viewing as verified buyer
+            <select id="rfqBuyerPicker" aria-label="Select verified buyer company">
+              <option value="">Loading verified buyers...</option>
+            </select>
+          </label>
+          <span class="rfq-picker-hint">See every request status, compare quotes side by side, and ask questions before accepting.</span>
+        </div>
+
+        <div class="rfq-workspace-picker" data-rfq-picker="supplier" hidden>
+          <label>Viewing as verified exporter
+            <select id="rfqSupplierPicker" aria-label="Select verified exporter company">
+              <option value="">Loading verified exporters...</option>
+            </select>
+          </label>
+          <span class="rfq-picker-hint">Inbox shows only requests matched to this exporter by Borderless ops.</span>
+        </div>
+      </section>
+
+      <section class="v2-filters" id="rfqAllFilters" aria-label="Filter buyer requests">
+        <select id="rfqRoleFilter" aria-label="Filter by request type">
+          <option value="all">All requests</option>
+          <option value="buyer">Buyer requests</option>
+          <option value="exporter">Logistics requests</option>
+        </select>
+        <select id="rfqStatusFilter" aria-label="Filter by status">
+          <option value="all">All statuses</option>
+          <option value="live">Accepting quotes</option>
+          <option value="quotes_in">Quotes received</option>
+        </select>
+        <select id="rfqSort" aria-label="Sort requests">
+          <option value="latest">Newest first</option>
+          <option value="qty-high">Largest volume</option>
+          <option value="qty-low">Smallest volume</option>
+        </select>
+      </section>
+
+      <p id="rfqActionMessage" class="phase-success" role="status" aria-live="polite"></p>
+      <section id="rfqBoard" class="v2-rfq-board" aria-live="polite">
+        <div class="phase-empty">Loading reviewed trade requests...</div>
+      </section>
+      <section id="rfqBuyerBoard" class="rfq-workspace-board" aria-live="polite" hidden></section>
+      <section id="rfqSupplierBoard" class="rfq-workspace-board" aria-live="polite" hidden></section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="home-container">
+        <div class="home-footer-brand">
+          <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
+        </div>
+        <div class="home-footer-links">
+          <div>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
+          </div>
+          <div>
+            <strong>Network</strong>
+            <a href="companies.html">Verified companies</a>
+            <a href="explore.html">Explore feed</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+            <a href="profile.html">Business profile</a>
+          </div>
+          <div>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
+            <a href="account.html">Account</a>
+          </div>
+        </div>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
+      </div>
+    </footer>
+
+    <!-- In-App Export Notification Drawer -->
+    <div id="notifDrawer" class="borderless-drawer notif-drawer" aria-hidden="true">
+      <div class="drawer-backdrop" id="notifDrawerBackdrop"></div>
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <div>
+            <h3 class="drawer-title">Trade notifications</h3>
+            <p class="drawer-subtitle">Shipment milestones, tender updates, and price alert triggers</p>
+          </div>
+          <button type="button" class="drawer-close-btn" id="notifDrawerClose" aria-label="Close notifications">✕</button>
+        </div>
+        <div class="drawer-actions-bar">
+          <div class="notif-tabs" id="notifTabs">
+            <button type="button" class="notif-tab-btn active" data-notif-filter="all">All (<span id="notifCountAll">0</span>)</button>
+            <button type="button" class="notif-tab-btn" data-notif-filter="stage_update">Trades</button>
+            <button type="button" class="notif-tab-btn" data-notif-filter="rfq_activity">Requests</button>
+            <button type="button" class="notif-tab-btn" data-notif-filter="service_update">Services</button>
+          </div>
+          <div class="drawer-sub-actions">
+            <button type="button" class="drawer-text-btn" id="markAllReadBtn">Mark all read</button>
+          </div>
+        </div>
+        <div class="drawer-body" id="notifListContainer"></div>
+      </div>
+    </div>
+
+    <div id="toastStack" class="borderless-toast-stack" aria-live="polite"></div>
+
+    <script src="theme.js"></script>
+    <script src="phase1.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

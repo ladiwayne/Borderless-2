@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Borderless | Market Research</title>
+    <meta name="description" content="Submit human-led market research requests to identify verified African exporters or international buyers." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="theme.js"></script>
+  </head>
+  <body class="hubx-body phase-body research-body">
+    <header class="hubx-main-nav phase-nav">
+      <div class="hubx-nav-inner">
+        <a href="index.html" class="hubx-logo">
+          <span class="home-logo-mark">B</span>
+          <span>Borderless</span>
+        </a>
+        <button class="hubx-mobile-toggle" type="button" aria-label="Open navigation">Menu</button>
+        <nav class="hubx-nav-links" aria-label="Primary navigation">
+          <a href="index.html#supply">Supply</a>
+          <a href="rfqs.html">Requests</a>
+          <a href="opportunities.html">Trades</a>
+          <a href="explore.html">Explore</a>
+          <a href="companies.html">Companies</a>
+          <a href="sourcing-hub.html" class="active">Research</a>
+        </nav>
+        <div class="hubx-nav-actions">
+          <a href="account.html" class="hubx-link">Sign in</a>
+          <a href="rfqs.html#request" class="hubx-cta">Post request</a>
+        </div>
+      </div>
+      <div class="hubx-mobile-menu"></div>
+    </header>
+
+    <main class="phase-main research-page">
+      <section class="phase-page-heading phase-heading-compact">
+        <div>
+          <p class="phase-kicker">Managed market research</p>
+          <h1>Find verified trade partners.</h1>
+          <p>Share your product, corridor, and optional HS code. Our research team checks registrations, export permits, and trade activity before returning curated matches.</p>
+        </div>
+        <div class="phase-heading-actions">
+          <a class="phase-button phase-button-secondary" href="account.html">My account</a>
+          <a class="phase-button phase-button-primary" href="companies.html">Browse directory →</a>
+        </div>
+      </section>
+
+      <section class="research-quick-search">
+        <div class="research-quick-heading">
+          <div>
+            <p class="phase-kicker">New search request</p>
+            <h2>Specify corridor &amp; commodity</h2>
+          </div>
+          <a href="account.html#requests">View saved history →</a>
+        </div>
+
+        <div class="research-auth-prompt" data-research-auth-required>
+          <p>Sign in to submit a search, track researcher progress, and save matched companies across sessions.</p>
+          <a class="research-button research-button-primary" href="account.html?next=sourcing-hub.html">Sign in or create account</a>
+        </div>
+
+        <form class="research-request-form" data-research-form hidden>
+          <fieldset class="research-role-choice">
+            <legend>I am looking for</legend>
+            <label><input type="radio" name="type" value="buyers" checked /><span>Buyers</span></label>
+            <label><input type="radio" name="type" value="suppliers" /><span>Exporters</span></label>
+          </fieldset>
+          <label>Product or category<input name="product" required placeholder="e.g. Sesame, avocado, coffee" /></label>
+          <label>Target market<input name="market" required placeholder="Country or region" /></label>
+          <label>Origin market<input name="origin" placeholder="Optional" /></label>
+          <label>HS code<input name="hsCode" inputmode="numeric" placeholder="Optional" /></label>
+          <button class="research-button research-button-primary" type="submit">Submit request</button>
+        </form>
+
+        <p class="research-message" data-research-message role="status"></p>
+
+        <div class="research-request-history" data-research-history hidden>
+          <div class="phase-panel-heading">
+            <div>
+              <p class="phase-kicker">Your activity</p>
+              <h2>Recent research requests</h2>
+            </div>
+            <a href="account.html">View all requests →</a>
+          </div>
+          <div class="research-request-list" data-my-research-list>
+            <p class="research-empty">Loading research requests...</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="phase-content-grid">
+        <div class="phase-panel phase-panel-wide">
+          <div class="phase-panel-heading">
+            <div>
+              <p class="phase-kicker">How research works</p>
+              <h2>From request to verified introduction</h2>
+            </div>
+            <a href="rfqs.html#request">Ready to tender? Post request →</a>
+          </div>
+          <div class="phase-checklist">
+            <a href="companies.html"><span>01</span><div><strong>Submit corridor criteria</strong><small>Define commodity, HS code, and origin or destination country.</small></div><b>→</b></a>
+            <a href="admin.html#research-queue"><span>02</span><div><strong>Human-led counterparty checks</strong><small>Researchers verify company registrations, export permits, and activity.</small></div><b>→</b></a>
+            <a href="account.html#introductions"><span>03</span><div><strong>Managed introduction</strong><small>Shortlist qualified matches and request direct commercial follow-up.</small></div><b>→</b></a>
+          </div>
+        </div>
+
+        <aside class="phase-panel">
+          <div class="phase-panel-heading">
+            <div>
+              <p class="phase-kicker">Direct routes</p>
+              <h2>Explore the marketplace</h2>
+            </div>
+          </div>
+          <div class="phase-checklist">
+            <a href="index.html#supply"><span>01</span><div><strong>Verified supply catalog</strong><small>Compare FOB prices and set target price alerts.</small></div><b>→</b></a>
+            <a href="rfqs.html"><span>02</span><div><strong>Buyer requests</strong><small>Quote on live cross-border tenders.</small></div><b>→</b></a>
+            <a href="opportunities.html"><span>03</span><div><strong>Trade tracker</strong><small>Follow 8 delivery and quality milestones.</small></div><b>→</b></a>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <div class="home-container">
+        <div class="home-footer-brand">
+          <a href="index.html" class="home-logo"><span class="home-logo-mark">B</span>Borderless</a>
+          <p>Verified demand. Human-led matching. Tracked delivery across African trade corridors.</p>
+        </div>
+        <div class="home-footer-links">
+          <div>
+            <strong>Marketplace</strong>
+            <a href="index.html#supply">Supply catalog</a>
+            <a href="rfqs.html">Buyer requests</a>
+            <a href="rfqs.html#request">Post a request</a>
+            <a href="opportunities.html">Trade tracker</a>
+          </div>
+          <div>
+            <strong>Network</strong>
+            <a href="companies.html">Verified companies</a>
+            <a href="explore.html">Explore feed</a>
+            <a href="sourcing-hub.html">Market research</a>
+            <a href="onboarding.html">Register company</a>
+            <a href="profile.html">Business profile</a>
+          </div>
+          <div>
+            <strong>Workspace</strong>
+            <a href="dashboard.html">Trade scorecard</a>
+            <a href="admin.html">Operations</a>
+            <a href="index.html#tariff">Tariff calculator</a>
+            <a href="account.html">Account</a>
+          </div>
+        </div>
+        <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>
+      </div>
+    </footer>
+
+    <script src="phase1.js"></script>
+    <script src="research.js"></script>
+  </body>
+</html>
