@@ -1,77 +1,29 @@
-name: Sync Borderless-2
+
+name: Sync Borderless-2 to Borderless
 
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
-  schedule:
-    - cron: "*/30 * * * *"
 
 permissions:
-  contents: write
-
-concurrency:
-  group: sync-borderless-2
-  cancel-in-progress: true
+  contents: read
 
 jobs:
   sync:
-    if: ${{ !endsWith(github.repository, '/Borderless-2') }}
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Borderless
+      - name: Checkout Borderless-2
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          token: ${{ secrets.SYNC_TOKEN || secrets.GH_PAT || secrets.GITHUB_TOKEN }}
 
-      - name: Configure Git
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Fetch Borderless-2
+      - name: Sync to Borderless
         env:
-          UPSTREAM_TOKEN: ${{ secrets.SYNC_TOKEN || secrets.GH_PAT || '' }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
-          set -euo pipefail
-          if [ -n "$UPSTREAM_TOKEN" ]; then
-            UPSTREAM_URL="https://x-access-token:${UPSTREAM_TOKEN}@github.com/ladiwayne/Borderless-2.git"
-          else
-            UPSTREAM_URL="https://github.com/ladiwayne/Borderless-2.git"
-          fi
-          git remote remove upstream 2>/dev/null || true
-          git remote add upstream "$UPSTREAM_URL"
-          if ! git fetch upstream main; then
-            echo "::error::Failed to fetch ladiwayne/Borderless-2 (main). If Borderless-2 is private, add a PAT secret named SYNC_TOKEN in Settings > Secrets and variables > Actions."
-            exit 1
-          fi
+          git remote add destination https://x-access-token:${SYNC_TOKEN}@github.com/ladiwayne/Borderless.git
 
-      - name: Sync files from Borderless-2
-        env:
-          HAS_PAT: ${{ secrets.SYNC_TOKEN != '' || secrets.GH_PAT != '' }}
-        run: |
-          set -euo pipefail
-          git checkout -B main
-          UPSTREAM_SHA=$(git rev-parse --short upstream/main)
-
-          # Replace tracked tree with upstream/main cleanly (handles unrelated histories & deletes removed files)
-          if [ "$HAS_PAT" = "true" ]; then
-            git rm -rf --ignore-unmatch . >/dev/null
-            git checkout upstream/main -- .
-          else
-            # GITHUB_TOKEN cannot modify .github/workflows; preserve origin's workflows so push never fails
-            git rm -rf --ignore-unmatch . ':!.github/workflows' >/dev/null
-            git checkout upstream/main -- .
-            git rm -rf --ignore-unmatch .github/workflows >/dev/null || true
-            git checkout HEAD -- .github/workflows 2>/dev/null || true
-          fi
-
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Already up to date with Borderless-2 (${UPSTREAM_SHA})."
-            exit 0
-          fi
-
-          git commit -m "Sync updates from Borderless-2 (${UPSTREAM_SHA})"
-          git push origin HEAD:main
-
+          git push destination HEAD:main --force
