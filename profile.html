@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Borderless | Business Profile</title>
-    <meta name="description" content="Manage exporter verification details, capabilities, and structured agricultural product listings." />
+    <title>Borderless | Buyer &amp; Exporter Profile</title>
+    <meta name="description" content="Manage buyer and exporter verification details, capabilities, documents, sourcing requests, and supply listings." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <script src="theme.js"></script>
   </head>
-  <body class="hubx-body phase-body" data-phase-profile data-business-id="b1">
+  <body class="hubx-body phase-body" data-phase-profile>
     <header class="hubx-main-nav phase-nav">
       <div class="hubx-nav-inner">
         <a href="index.html" class="hubx-logo">
@@ -36,18 +36,36 @@
     </header>
 
     <main class="phase-main">
+      <section class="workspace-toolbar" data-profile-switcher-bar aria-label="Select buyer or exporter profile">
+        <div class="workspace-role-tabs" role="tablist" aria-label="Filter company type">
+          <button type="button" class="workspace-tab active" role="tab" aria-selected="true" data-profile-role-filter="all">All profiles</button>
+          <button type="button" class="workspace-tab" role="tab" aria-selected="false" data-profile-role-filter="buyer">Buyers</button>
+          <button type="button" class="workspace-tab" role="tab" aria-selected="false" data-profile-role-filter="supplier">Exporters</button>
+        </div>
+        <div class="workspace-switcher-right">
+          <label class="workspace-company-picker">
+            <span>Active company</span>
+            <select id="profileCompanySelect" data-profile-company-select aria-label="Switch active buyer or exporter profile">
+              <option value="">Loading companies...</option>
+            </select>
+          </label>
+          <a class="phase-button phase-button-secondary" href="company.html" data-profile-public-link>Public view</a>
+          <a class="phase-button phase-button-primary" href="dashboard.html" data-profile-dashboard-link>Open dashboard →</a>
+        </div>
+      </section>
+
       <section class="phase-profile-hero">
-        <div class="phase-avatar phase-avatar-large">D</div>
+        <div class="phase-avatar phase-avatar-large">B</div>
         <div>
-          <p class="phase-kicker">Business profile</p>
+          <p class="phase-kicker" data-profile-kicker>Business profile</p>
           <h1 data-profile-field="name">Loading...</h1>
           <p data-profile-field="description">Loading business information...</p>
           <div class="phase-profile-meta">
-            <span data-profile-field="role">—</span>
+            <span data-profile-role-badge>—</span>
             <span>·</span>
             <span data-profile-field="country">—</span>
             <span>·</span>
-            <span data-profile-field="yearEstablished">—</span>
+            <span data-profile-established>—</span>
           </div>
         </div>
         <div class="phase-profile-status">
@@ -57,32 +75,36 @@
         </div>
       </section>
 
-      <div class="phase-success" data-phase-success></div>
-      <div class="phase-error" data-phase-error></div>
+      <div class="phase-success" data-phase-success role="status" aria-live="polite"></div>
+      <div class="phase-error" data-phase-error role="alert"></div>
 
       <section class="phase-profile-grid">
         <div class="phase-panel">
           <div class="phase-panel-heading">
             <div>
-              <p class="phase-kicker">Verification profile</p>
-              <h2>Company details &amp; contact</h2>
+              <p class="phase-kicker">Verification &amp; commercial profile</p>
+              <h2 data-profile-form-title>Company details &amp; contact</h2>
             </div>
           </div>
           <form class="phase-profile-fields" data-profile-save-form>
             <label>Business name<input data-profile-field="name" name="name" readonly /></label>
             <label>Country / base market<input data-profile-field="country" name="country" readonly /></label>
             <label>Phone / WhatsApp<input data-profile-field="phone" name="phone" type="tel" placeholder="+234 803 123 4567" /></label>
-            <label>Business email<input data-profile-field="email" name="email" type="email" placeholder="exports@company.com" /></label>
+            <label>Business email<input data-profile-field="email" name="email" type="email" placeholder="trade@company.com" /></label>
             <label>Registration number<input data-profile-field="registrationNumber" name="registrationNumber" placeholder="CAC or local reg number" /></label>
-            <label>Export licence / NEPC<input data-profile-field="exportRegistration" name="exportRegistration" placeholder="NEPC or importer licence" /></label>
-            <label>Warehouse location<input data-profile-field="warehouseLocation" name="warehouseLocation" placeholder="City, state, country" /></label>
-            <label>Monthly capacity (MT)<input data-profile-field="monthlyCapacity" name="monthlyCapacity" placeholder="e.g. 200" /></label>
-            <label class="phase-form-wide">What you trade<textarea data-profile-field="description" name="description"></textarea></label>
-            <div class="phase-form-wide"><button class="phase-button phase-button-secondary" type="submit">Save contact &amp; details</button></div>
+            <label><span data-role-label-licence>Export licence / NEPC</span><input data-profile-field="exportRegistration" name="exportRegistration" placeholder="NEPC or importer licence" /></label>
+            <label><span data-role-label-warehouse>Warehouse location</span><input data-profile-field="warehouseLocation" name="warehouseLocation" placeholder="City, state, country" /></label>
+            <label><span data-role-label-capacity>Monthly capacity (MT)</span><input data-profile-field="monthlyCapacity" name="monthlyCapacity" placeholder="e.g. 200" /></label>
+            <label><span data-role-label-markets>Markets served</span><input data-profile-field="markets" name="markets" placeholder="UAE, EU, UK" /></label>
+            <label><span data-role-label-categories>Product categories</span><input data-profile-field="categories" name="categories" placeholder="Sesame, Cashew, Cocoa" /></label>
+            <label><span data-role-label-certs>Certifications</span><input data-profile-field="certifications" name="certifications" placeholder="ISO 22000, GlobalG.A.P., Organic" /></label>
+            <label>Year established<input data-profile-field="yearEstablished" name="yearEstablished" placeholder="e.g. 2018" /></label>
+            <label class="phase-form-wide"><span data-role-label-desc>What you trade</span><textarea data-profile-field="description" name="description"></textarea></label>
+            <div class="phase-form-wide"><button class="phase-button phase-button-secondary" type="submit">Save profile &amp; capabilities</button></div>
           </form>
           <form data-verification-form>
             <button class="phase-button phase-button-primary" type="submit">Submit for verification →</button>
-            <p>Borderless reviews company registration, warehouse capacity, export credentials, and references before displaying the verified badge.</p>
+            <p>Borderless reviews company registration, operating facility, licences, and trade references before displaying the verified badge.</p>
           </form>
         </div>
 
@@ -97,9 +119,9 @@
             <li class="phase-empty">Loading checklist status...</li>
           </ul>
           <div class="phase-capability-list">
-            <div><span>Markets served</span><strong data-profile-field="markets">—</strong></div>
-            <div><span>Product categories</span><strong data-profile-field="categories">—</strong></div>
-            <div><span>Certifications</span><strong data-profile-field="certifications">—</strong></div>
+            <div><span data-role-summary-markets>Markets served</span><strong data-profile-field="markets">—</strong></div>
+            <div><span data-role-summary-categories>Product categories</span><strong data-profile-field="categories">—</strong></div>
+            <div><span data-role-summary-certs>Certifications</span><strong data-profile-field="certifications">—</strong></div>
           </div>
         </aside>
       </section>
@@ -116,7 +138,7 @@
           <label>Document type
             <select name="docType" required>
               <option value="cac_certificate">Company registration (CAC)</option>
-              <option value="export_licence">Export licence / NEPC</option>
+              <option value="export_licence">Export / importer licence</option>
               <option value="references">Business references</option>
               <option value="warehouse_photo">Warehouse / site photo</option>
               <option value="other">Other supporting document</option>
@@ -130,16 +152,18 @@
         </div>
       </section>
 
-      <section class="phase-panel">
+      <!-- Exporter-specific supply publishing & catalog -->
+      <section class="phase-panel" id="publish" data-exporter-supply-panel hidden>
         <div class="phase-panel-heading">
           <div>
             <p class="phase-kicker">Publish supply</p>
-            <h2>Add a product listing</h2>
+            <h2>Add an export product listing</h2>
           </div>
         </div>
         <form class="phase-form-grid" data-product-listing-form>
+          <input type="hidden" name="exporterBusinessId" value="" />
           <label>Product name<input name="name" required placeholder="e.g. Hass avocado" /></label>
-          <label>Exporter name<input name="exporter" required value="Danson Tanzania Limited" /></label>
+          <label>Exporter name<input name="exporter" required placeholder="Exporter name" /></label>
           <label>Origin country<input name="country" required placeholder="e.g. Tanzania" /></label>
           <label>Grade or spec<input name="grade" placeholder="e.g. Grade A" /></label>
           <label>Price / MT (USD)<input name="price" type="number" min="0" step="0.01" placeholder="e.g. 1250" /></label>
@@ -147,7 +171,7 @@
         </form>
       </section>
 
-      <section class="phase-panel">
+      <section class="phase-panel" data-exporter-products-panel hidden>
         <div class="phase-panel-heading">
           <div>
             <p class="phase-kicker">Published supply</p>
@@ -157,6 +181,34 @@
         </div>
         <div class="phase-product-list" data-profile-products>
           <div class="phase-empty">Loading products...</div>
+        </div>
+      </section>
+
+      <!-- Buyer-specific sourcing briefs & RFQs -->
+      <section class="phase-panel" data-buyer-sourcing-panel hidden>
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Buyer sourcing activity</p>
+            <h2>Purchase requests &amp; quote status</h2>
+          </div>
+          <a class="phase-button phase-button-primary" href="rfqs.html#request">Post buyer request →</a>
+        </div>
+        <div class="phase-table" data-profile-buyer-rfqs>
+          <div class="phase-empty">Loading buyer requests...</div>
+        </div>
+      </section>
+
+      <!-- Shared active trades for either Buyer or Exporter -->
+      <section class="phase-panel" data-profile-trades-panel>
+        <div class="phase-panel-heading">
+          <div>
+            <p class="phase-kicker">Trade track record</p>
+            <h2>Active &amp; completed trades</h2>
+          </div>
+          <a href="opportunities.html">Open trade tracker →</a>
+        </div>
+        <div class="phase-table" data-profile-trades>
+          <div class="phase-empty">Loading trades...</div>
         </div>
       </section>
     </main>

@@ -444,7 +444,7 @@ const configMeta = {
     { id: 'ci-fr', origin: 'Cote d’Ivoire', destination: 'France', port: 'Marseille', status: 'Active' },
   ],
   incoterms: ['FOB', 'CFR', 'CIF', 'FCA', 'EXW'],
-  currencies: ['USD', 'EUR', 'AED', 'NGN'],
+  currencies: ['USD', 'EUR', 'AED', 'NGN', 'CNY'],
   serviceTypes: [
     { id: 'logistics', name: 'Logistics & fulfilment', description: 'Haulage to port, ocean freight, and customs clearance via partner forwarders.' },
     { id: 'quality', name: 'Inspection & lab testing', description: 'Pre-shipment inspection, moisture, purity, and lab reports via partner labs.' },
@@ -2014,11 +2014,51 @@ app.post('/api/businesses', (req, res) => {
   res.status(201).json({ item: business });
 });
 
+function normalizeCsvList(input, limit = 12) {
+  const arr = Array.isArray(input)
+    ? input
+    : String(input || '').split(',');
+  return arr
+    .map((entry) => String(entry || '').trim().slice(0, 60))
+    .filter(Boolean)
+    .slice(0, limit);
+}
+
+function getProductsForBusiness(business) {
+  if (!business || business.role !== 'supplier') return [];
+  const firstToken = String(business.name || '').split(' ')[0].toLowerCase();
+  return marketplaceProducts.filter((product) => {
+    if (product.exporterBusinessId && product.exporterBusinessId === business.id) return true;
+    return Boolean(firstToken && String(product.exporter || '').toLowerCase().includes(firstToken));
+  });
+}
+
+function getRfqsForBusiness(business) {
+  if (!business) return [];
+  if (business.role === 'buyer') {
+    return rfqs.filter((rfq) => rfq.buyerBusinessId === business.id);
+  }
+  return rfqs.filter((rfq) => {
+    const matched = (rfq.assignedSuppliers || []).some((entry) => entry.businessId === business.id);
+    const quoted = (rfq.quotes || []).some((quote) => quote.supplierBusinessId === business.id);
+    return matched || quoted;
+  });
+}
+
+function getTradesForBusiness(business) {
+  if (!business) return [];
+  return opportunities.filter((opp) => (
+    business.role === 'buyer' ? opp.buyerId === business.id : opp.supplierId === business.id
+  ));
+}
+
 app.get('/api/businesses/:id', (req, res) => {
   const business = businesses.find((item) => item.id === req.params.id);
   if (!business) return res.status(404).json({ error: 'Business not found.' });
-  const products = marketplaceProducts.filter((product) => product.exporter.toLowerCase().includes(business.name.split(' ')[0].toLowerCase()));
-  res.json({ item: { ...business, products } });
+  const products = getProductsForBusiness(business);
+  const businessRfqs = getRfqsForBusiness(business);
+  const trades = getTradesForBusiness(business);
+  res.json({ item: { ...business, products, rfqs: businessRfqs, trades } });
 });
 
 app.patch('/api/businesses/:id', (req, res) => {
@@ -2032,6 +2072,10 @@ app.patch('/api/businesses/:id', (req, res) => {
   if (p.monthlyCapacity !== undefined) business.monthlyCapacity = String(p.monthlyCapacity).trim().slice(0, 40);
   if (p.registrationNumber !== undefined) business.registrationNumber = String(p.registrationNumber).trim().slice(0, 80);
   if (p.exportRegistration !== undefined) business.exportRegistration = String(p.exportRegistration).trim().slice(0, 80);
+  if (p.yearEstablished !== undefined) business.yearEstablished = String(p.yearEstablished).trim().slice(0, 12);
+  if (p.markets !== undefined) business.markets = normalizeCsvList(p.markets, 16);
+  if (p.categories !== undefined) business.categories = normalizeCsvList(p.categories, 16);
+  if (p.certifications !== undefined) business.certifications = normalizeCsvList(p.certifications, 16);
   persistData();
   res.json({ item: business, message: 'Company contact and details saved.' });
 });
@@ -2051,8 +2095,25 @@ app.patch('/api/admin/businesses/:id', (req, res) => {
 app.post('/api/marketplace', (req, res) => {
   const payload = req.body || {};
   if (!payload.name || !payload.exporter || !payload.country) return res.status(400).json({ error: 'Product name, exporter, and country are required.' });
-  const product = { id: `p${Date.now()}`, name: String(payload.name), exporter: String(payload.exporter), grade: String(payload.grade || 'Specification pending'), country: String(payload.country), region: String(payload.region || 'all'), price: Number(payload.price || 0), image: payload.image || commodityImages.pulses, order: marketplaceProducts.length + 1 };
+  const exporterBusinessId = String(payload.exporterBusinessId || '').trim();
+  const product = {
+    id: `p${Date.now()}`,
+    name: String(payload.name).trim(),
+    exporter: String(payload.exporter).trim(),
+    ...(exporterBusinessId ? { exporterBusinessId } : {}),
+    grade: String(payload.grade || 'Specification pending').trim(),
+    country: String(payload.country).trim(),
+    region: String(payload.region || 'all').trim(),
+    price: Number(payload.price || 0),
+    image: payload.image || commodityImages.pulses,
+    order: marketplaceProducts.length + 1,
+  };
   marketplaceProducts.unshift(product);
+  if (exporterBusinessId) {
+    const owner = businesses.find((b) => b.id === exporterBusinessId);
+    if (owner) owner.productsListed = Number(owner.productsListed || 0) + 1;
+  }
+  persistData();
   res.status(201).json({ item: product });
 });
 
@@ -2065,7 +2126,7 @@ app.post('/api/rfqs', (req, res) => {
   }
   const buyer = businesses.find((business) => business.id === payload.buyerBusinessId && business.role === 'buyer' && business.verificationStatus === 'verified');
   if (!buyer) return res.status(403).json({ error: 'A verified buyer business is required to publish an RFQ.' });
-  const currency = ['USD', 'EUR', 'AED', 'NGN'].includes(payload.currency) ? payload.currency : 'USD';
+  const currency = ['USD', 'EUR', 'AED', 'NGN', 'CNY'].includes(payload.currency) ? payload.currency : 'USD';
   const incoterm = ['FOB', 'CFR', 'CIF', 'FCA', 'EXW'].includes(payload.incoterm) ? payload.incoterm : 'FOB';
   const rfq = {
     id: `r${Date.now()}`, buyerBusinessId: buyer.id, buyerName: buyer.name, role: 'buyer', status: 'under_review',
@@ -2119,7 +2180,7 @@ app.post('/api/admin/rfqs/:id/review', (req, res) => {
   if (req.body?.priceBenchmark) {
     rfq.priceBenchmark = {
       amount: benchmarkAmount,
-      currency: ['USD', 'EUR', 'AED', 'NGN'].includes(req.body?.benchmarkCurrency) ? req.body.benchmarkCurrency : rfq.currency,
+      currency: ['USD', 'EUR', 'AED', 'NGN', 'CNY'].includes(req.body?.benchmarkCurrency) ? req.body.benchmarkCurrency : rfq.currency,
       source: String(req.body?.benchmarkSource || 'Public data').trim(),
       addedBy: 'Borderless ops',
     };
@@ -2172,7 +2233,7 @@ app.post('/api/rfqs/:id/quotes', (req, res) => {
   }
   const quote = {
     id: `q${Date.now()}`, supplierBusinessId: supplier.id, supplierName: supplier.name,
-    price, currency: ['USD', 'EUR', 'AED', 'NGN'].includes(req.body?.currency) ? req.body.currency : rfq.currency,
+    price, currency: ['USD', 'EUR', 'AED', 'NGN', 'CNY'].includes(req.body?.currency) ? req.body.currency : rfq.currency,
     incoterm: ['FOB', 'CFR', 'CIF', 'FCA', 'EXW'].includes(req.body?.incoterm) ? req.body.incoterm : rfq.incoterm,
     qty, leadTime: String(req.body?.leadTime || '').trim(), readyDate: String(req.body?.readyDate || '').trim(),
     validUntil, notes: String(req.body?.notes || '').trim(),
@@ -2382,7 +2443,7 @@ app.post('/api/v1/requests', (req, res) => {
     locationLabel: `${origin} → ${destination}`,
     incoterm: ['FOB', 'CFR', 'CIF', 'FCA', 'EXW'].includes(p.incoterm) ? p.incoterm : 'FOB',
     targetPrice: Number(p.targetPrice || 0),
-    currency: ['USD', 'EUR', 'AED', 'NGN'].includes(p.currency) ? p.currency : 'USD',
+    currency: ['USD', 'EUR', 'AED', 'NGN', 'CNY'].includes(p.currency) ? p.currency : 'USD',
     deliveryWindow: String(p.deliveryWindow || '').trim(),
     daysLabel: 'Under Borderless review',
     status: 'under_review',
@@ -2809,7 +2870,7 @@ app.post('/api/opportunities/:id/messages', (req, res) => {
   res.status(201).json({ item: message, opportunity });
 });
 
-app.get('/api/dashboard', (_req, res) => {
+app.get('/api/dashboard', (req, res) => {
   const verifiedSuppliers = businesses.filter((business) => business.role === 'supplier' && business.verificationStatus === 'verified').length;
   const publishedRequests = rfqs.filter((rfq) => rfq.role === 'buyer' && ['live', 'quotes_in', 'accepted'].includes(rfq.status));
   const quoteCount = publishedRequests.reduce((total, rfq) => total + (rfq.quotes || []).length, 0);
@@ -2856,6 +2917,118 @@ app.get('/api/dashboard', (_req, res) => {
   const avgDaysToAcceptQuote = acceptDurationCount ? (acceptDurationDaysSum / acceptDurationCount).toFixed(1) : '—';
   const repeatBuyers = Array.from(buyerTradeCounts.values()).filter((count) => count >= 2).length;
 
+  // Resolve Buyer / Exporter workspace context
+  const requestedRole = ['buyer', 'supplier'].includes(String(req.query.role || '')) ? String(req.query.role) : '';
+  const requestedBizId = String(req.query.businessId || '').trim();
+  const sessionUser = findUserFromRequest(req);
+
+  let selectedCompany = requestedBizId ? businesses.find((b) => b.id === requestedBizId) : null;
+  if (selectedCompany && requestedRole && selectedCompany.role !== requestedRole) {
+    selectedCompany = null;
+  }
+  if (!selectedCompany && sessionUser?.companyId) {
+    const sessionBiz = businesses.find((b) => b.id === sessionUser.companyId);
+    if (sessionBiz && (!requestedRole || sessionBiz.role === requestedRole)) {
+      selectedCompany = sessionBiz;
+    }
+  }
+  if (!selectedCompany) {
+    const targetRole = requestedRole || 'buyer';
+    selectedCompany = businesses.find((b) => b.role === targetRole && b.verificationStatus === 'verified')
+      || businesses.find((b) => b.role === targetRole)
+      || businesses[0];
+  }
+
+  let workspace = null;
+  if (selectedCompany) {
+    const role = selectedCompany.role === 'buyer' ? 'buyer' : 'supplier';
+    const checks = selectedCompany.verificationChecklist || {};
+    const verificationPassed = Object.values(checks).filter((v) => v === true).length;
+    const companyTrades = getTradesForBusiness(selectedCompany).map((opp) => {
+      const doneSteps = (opp.milestones || []).filter((m) => m.status === 'completed').length;
+      const totalSteps = (opp.milestones || []).length || 8;
+      return {
+        ...opp,
+        doneSteps,
+        totalSteps,
+      };
+    });
+    const companyRfqs = getRfqsForBusiness(selectedCompany);
+    const companyProducts = getProductsForBusiness(selectedCompany);
+
+    if (role === 'buyer') {
+      const openRequests = companyRfqs.filter((r) => !['closed', 'archived'].includes(r.status)).length;
+      const quotesReceived = companyRfqs.reduce((sum, r) => sum + (r.quotes || []).length, 0);
+      const tonnesCommitted = companyRfqs.reduce((sum, r) => sum + Number(r.qty || 0), 0);
+      const buyerCategories = new Set((selectedCompany.categories || []).map((c) => c.toLowerCase()));
+      const matchedIds = new Set();
+      companyRfqs.forEach((r) => (r.assignedSuppliers || []).forEach((s) => matchedIds.add(s.businessId)));
+      companyTrades.forEach((t) => { if (t.supplierId) matchedIds.add(t.supplierId); });
+
+      const recommendedExporters = businesses
+        .filter((b) => b.role === 'supplier' && b.verificationStatus === 'verified')
+        .sort((a, b) => {
+          const aScore = (matchedIds.has(a.id) ? 2 : 0) + ((a.categories || []).some((c) => buyerCategories.has(c.toLowerCase())) ? 1 : 0);
+          const bScore = (matchedIds.has(b.id) ? 2 : 0) + ((b.categories || []).some((c) => buyerCategories.has(c.toLowerCase())) ? 1 : 0);
+          return bScore - aScore;
+        })
+        .slice(0, 4);
+
+      workspace = {
+        role: 'buyer',
+        company: selectedCompany,
+        verificationProgress: { passed: verificationPassed, total: 5 },
+        kpis: {
+          openRequests,
+          quotesReceived,
+          activeTrades: companyTrades.length,
+          tonnesCommitted,
+        },
+        rfqs: companyRfqs.map((r) => ({
+          ...r,
+          quoteCount: (r.quotes || []).length,
+        })),
+        trades: companyTrades,
+        recommendedExporters,
+      };
+    } else {
+      const myQuotes = [];
+      companyRfqs.forEach((r) => {
+        (r.quotes || []).forEach((q) => {
+          if (q.supplierBusinessId === selectedCompany.id) myQuotes.push({ rfqId: r.id, ...q });
+        });
+      });
+      const tonnesAllocated = companyTrades.reduce((sum, opp) => {
+        const rfq = rfqs.find((item) => item.id === opp.rfqId);
+        const quote = rfq?.quotes?.find((item) => item.id === opp.quoteId);
+        return sum + Number(quote?.qty || rfq?.qty || 0);
+      }, 0);
+
+      workspace = {
+        role: 'supplier',
+        company: selectedCompany,
+        verificationProgress: { passed: verificationPassed, total: 5 },
+        kpis: {
+          matchedRequests: companyRfqs.length,
+          quotesSubmitted: myQuotes.length,
+          activeOrders: companyTrades.length,
+          tonnesAllocated,
+          listedLots: companyProducts.length,
+        },
+        rfqs: companyRfqs.map((r) => {
+          const myQuote = (r.quotes || []).find((q) => q.supplierBusinessId === selectedCompany.id) || null;
+          return {
+            ...r,
+            quoteCount: (r.quotes || []).length,
+            myQuote,
+          };
+        }),
+        trades: companyTrades,
+        products: companyProducts,
+      };
+    }
+  }
+
   res.json({
     stats: {
       verifiedSuppliers,
@@ -2875,6 +3048,16 @@ app.get('/api/dashboard', (_req, res) => {
     opportunities: opportunities.slice(0, 3),
     latestProducts: marketplaceProducts.slice(0, 3),
     latestRfqs: rfqs.slice(0, 3),
+    businesses: businesses.map((b) => ({
+      id: b.id,
+      name: b.name,
+      role: b.role,
+      country: b.country,
+      verificationStatus: b.verificationStatus,
+      categories: b.categories || [],
+      markets: b.markets || [],
+    })),
+    workspace,
   });
 });
 

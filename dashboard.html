@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Borderless | Trade Scorecard</title>
-    <meta name="description" content="Track verified exporters, buyer requests, quote response, shipped tonnage, and partner service uptake." />
+    <title>Borderless | Buyers &amp; Exporters Dashboard</title>
+    <meta name="description" content="Manage buyer requests, exporter tender quotes, shipments, and platform trade scorecards." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -38,118 +38,213 @@
     <main class="phase-main" data-phase-dashboard>
       <section class="phase-page-heading">
         <div>
-          <p class="phase-kicker">Trade scorecard</p>
-          <h1>Measure progress in shipped trade.</h1>
-          <p>Follow verified buyer demand, exporter response, quote acceptance, shipped volume, and partner service uptake.</p>
+          <p class="phase-kicker">Trade workspace</p>
+          <h1>Buyers &amp; exporters dashboard.</h1>
+          <p>Switch between Buyer sourcing, Exporter tender &amp; fulfillment, and overall platform trade performance.</p>
         </div>
         <div class="phase-heading-actions">
-          <a class="phase-button phase-button-secondary" href="opportunities.html">Open trade tracker</a>
-          <a class="phase-button phase-button-primary" href="rfqs.html#request">Post buyer request →</a>
+          <a class="phase-button phase-button-secondary" href="profile.html" data-dashboard-profile-cta>Company profile →</a>
+          <a class="phase-button phase-button-primary" href="rfqs.html#request" data-dashboard-primary-cta>Post buyer request →</a>
+        </div>
+      </section>
+
+      <section class="workspace-toolbar" aria-label="Dashboard role and company switcher">
+        <div class="workspace-role-tabs" role="tablist" aria-label="Select dashboard view">
+          <button type="button" class="workspace-tab active" role="tab" aria-selected="true" data-dashboard-tab="buyer">Buyer desk</button>
+          <button type="button" class="workspace-tab" role="tab" aria-selected="false" data-dashboard-tab="supplier">Exporter desk</button>
+          <button type="button" class="workspace-tab" role="tab" aria-selected="false" data-dashboard-tab="platform">Platform scorecard</button>
+        </div>
+        <div class="workspace-company-picker" data-dashboard-picker-wrap>
+          <label for="dashboardCompanySelect" data-dashboard-company-label>Active buyer company</label>
+          <select id="dashboardCompanySelect" data-dashboard-company-select aria-label="Select company workspace">
+            <option value="">Loading companies...</option>
+          </select>
         </div>
       </section>
 
       <div class="phase-error" data-phase-error></div>
 
-      <section class="phase-stat-grid phase-v2-metrics">
-        <article><span>Verified exporters</span><strong data-stat="verifiedSuppliers">—</strong><small>vetted supply base</small></article>
-        <article><span>Verified buyer requests</span><strong data-stat="verifiedBuyerRequests">—</strong><small>active demand</small></article>
-        <article><span>Quotes per request</span><strong data-stat="quotesPerRequest">—</strong><small>matched response</small></article>
-        <article><span>Accepted quotes</span><strong data-stat="acceptedQuotes">—</strong><small>trades opened</small></article>
-        <article><span>Trades shipped</span><strong data-stat="shippedTrades">—</strong><small>in transit or delivered</small></article>
-        <article><span>Tonnes shipped</span><strong data-stat="tonnesShipped">—</strong><small>accepted volume</small></article>
-        <article><span>Services per trade</span><strong data-stat="servicesPerTrade">—</strong><small>partner services used</small></article>
-        <article><span>Revenue per trade</span><strong data-stat="revenuePerTrade">—</strong><small>trade + service fees</small></article>
-        <article><span>Non-founder share</span><strong data-stat="nonFounderSupplierShare">—</strong><small>independent exporters</small></article>
-        <article><span>Days to accept quote</span><strong data-stat="avgDaysToAcceptQuote">—</strong><small>request → trade</small></article>
-        <article><span>Repeat buyers</span><strong data-stat="repeatBuyers">—</strong><small>2+ accepted trades</small></article>
-      </section>
-
-      <section class="phase-panel phase-revenue-panel">
-        <div class="phase-panel-heading">
-          <div>
-            <p class="phase-kicker">Unit economics</p>
-            <h2>Borderless revenue breakdown</h2>
+      <!-- Role-Specific Buyers & Exporters Dashboard -->
+      <div class="workspace-view" data-workspace-view>
+        <section class="workspace-company-banner" data-workspace-banner>
+          <div class="workspace-banner-main">
+            <p class="phase-kicker" data-ws-kicker>Verified buyer workspace</p>
+            <h2 data-ws-company-name>Loading company...</h2>
+            <p class="workspace-banner-meta" data-ws-company-meta>Fetching corridor details and verification readiness...</p>
           </div>
-          <span class="phase-panel-caption">Fees recorded across trades and partner service pillars</span>
-        </div>
-        <div class="phase-revenue-grid" data-revenue-split>
-          <article><span>Trade facilitation fee</span><strong data-rev="tradeFee">$0</strong><small>direct trade fee</small></article>
-          <article><span>Logistics &amp; freight</span><strong data-rev="logistics">$0</strong><small>forwarder commission</small></article>
-          <article><span>Inspection &amp; lab</span><strong data-rev="quality">$0</strong><small>lab referral fee</small></article>
-          <article><span>Payments &amp; finance</span><strong data-rev="payment">$0</strong><small>licensed partner referral</small></article>
-        </div>
-      </section>
+          <div class="workspace-banner-actions">
+            <span class="phase-status" data-ws-status>Loading</span>
+            <a class="phase-button phase-button-secondary" href="profile.html" data-ws-profile-link>Manage profile &amp; docs</a>
+          </div>
+        </section>
 
-      <section class="phase-content-grid">
-        <div class="phase-panel phase-panel-wide">
-          <div class="phase-panel-heading">
-            <div>
-              <p class="phase-kicker">Commercial progress</p>
-              <h2>Accepted trades and next steps</h2>
+        <section class="phase-stat-grid workspace-kpi-grid" data-workspace-kpis>
+          <article><span>Loading metric</span><strong>—</strong><small>Please wait</small></article>
+          <article><span>Loading metric</span><strong>—</strong><small>Please wait</small></article>
+          <article><span>Loading metric</span><strong>—</strong><small>Please wait</small></article>
+          <article><span>Loading metric</span><strong>—</strong><small>Please wait</small></article>
+        </section>
+
+        <section class="phase-content-grid">
+          <div class="phase-panel phase-panel-wide">
+            <div class="phase-panel-heading">
+              <div>
+                <p class="phase-kicker" data-ws-rfqs-kicker>Demand pipeline</p>
+                <h2 data-ws-rfqs-title>Purchase requests &amp; incoming quotes</h2>
+              </div>
+              <a href="rfqs.html" data-ws-rfqs-link>Open request board →</a>
             </div>
-            <a href="opportunities.html">View all trades →</a>
-          </div>
-          <div class="phase-table" data-dashboard-opportunities>
-            <div class="phase-empty">Loading trades...</div>
-          </div>
-        </div>
-
-        <aside class="phase-panel">
-          <div class="phase-panel-heading">
-            <div>
-              <p class="phase-kicker">Partner delivery</p>
-              <h2>Services around each trade</h2>
+            <div class="phase-table" data-workspace-rfqs>
+              <div class="phase-empty">Loading workspace requests...</div>
             </div>
           </div>
-          <div class="phase-checklist">
-            <a href="opportunities.html"><span>01</span><div><strong>Logistics &amp; freight</strong><small>Partner quotes and vessel milestone tracking.</small></div><b>→</b></a>
-            <a href="opportunities.html"><span>02</span><div><strong>Quality inspection</strong><small>Lab booking and pass/fail certificate status.</small></div><b>→</b></a>
-            <a href="opportunities.html"><span>03</span><div><strong>Payments &amp; finance</strong><small>Licensed partner settlement. Zero held funds.</small></div><b>→</b></a>
-            <a href="opportunities.html"><span>04</span><div><strong>Market intelligence</strong><small>Public-data corridor price benchmarks.</small></div><b>→</b></a>
-          </div>
-        </aside>
-      </section>
 
-      <section class="phase-panel phase-journey-panel">
-        <div class="phase-panel-heading">
-          <div>
-            <p class="phase-kicker">Shared trade workflow</p>
-            <h2>Eight steps. One quality gate.</h2>
-          </div>
-          <a href="opportunities.html">Open trade tracker →</a>
-        </div>
-        <div class="phase-mini-journey phase-v2-journey">
-          <div><span>01</span><strong>Request reviewed</strong><small>Trade team</small></div>
-          <div><span>02</span><strong>Exporters matched</strong><small>3–5 vetted</small></div>
-          <div><span>03</span><strong>Quote accepted</strong><small>Buyer action</small></div>
-          <div><span>04</span><strong>Contract &amp; terms</strong><small>Both parties</small></div>
-          <div><span>05</span><strong>Inspection</strong><small>Quality gate</small></div>
-          <div><span>06</span><strong>Cargo &amp; dispatch</strong><small>Exporter + freight</small></div>
-          <div><span>07</span><strong>Delivery confirmed</strong><small>Buyer action</small></div>
-          <div><span>08</span><strong>Payment settled</strong><small>Licensed partner</small></div>
-        </div>
-      </section>
+          <aside class="phase-panel">
+            <div class="phase-panel-heading">
+              <div>
+                <p class="phase-kicker">Compliance &amp; capacity</p>
+                <h2>Verification snapshot</h2>
+              </div>
+              <a href="profile.html" data-ws-profile-aside-link>Edit profile →</a>
+            </div>
+            <div class="workspace-profile-summary" data-workspace-profile-summary>
+              <div class="phase-empty">Loading profile summary...</div>
+            </div>
+          </aside>
+        </section>
 
-      <section class="phase-content-grid">
-        <div class="phase-panel phase-panel-wide">
+        <section class="phase-content-grid">
+          <div class="phase-panel phase-panel-wide">
+            <div class="phase-panel-heading">
+              <div>
+                <p class="phase-kicker">Order execution</p>
+                <h2>Active trades &amp; eight-step milestones</h2>
+              </div>
+              <a href="opportunities.html">Open trade tracker →</a>
+            </div>
+            <div class="phase-table" data-workspace-trades>
+              <div class="phase-empty">Loading company trades...</div>
+            </div>
+          </div>
+
+          <aside class="phase-panel">
+            <div class="phase-panel-heading">
+              <div>
+                <p class="phase-kicker" data-ws-right-kicker>Supply network</p>
+                <h2 data-ws-right-title>Verified exporters</h2>
+              </div>
+              <a href="companies.html" data-ws-right-link>Browse directory →</a>
+            </div>
+            <div class="phase-product-list" data-workspace-right-list>
+              <div class="phase-empty">Loading records...</div>
+            </div>
+          </aside>
+        </section>
+      </div>
+
+      <!-- Platform-Wide Scorecard View -->
+      <div class="scorecard-view" data-scorecard-view hidden>
+        <section class="phase-stat-grid phase-v2-metrics">
+          <article><span>Verified exporters</span><strong data-stat="verifiedSuppliers">—</strong><small>vetted supply base</small></article>
+          <article><span>Verified buyer requests</span><strong data-stat="verifiedBuyerRequests">—</strong><small>active demand</small></article>
+          <article><span>Quotes per request</span><strong data-stat="quotesPerRequest">—</strong><small>matched response</small></article>
+          <article><span>Accepted quotes</span><strong data-stat="acceptedQuotes">—</strong><small>trades opened</small></article>
+          <article><span>Trades shipped</span><strong data-stat="shippedTrades">—</strong><small>in transit or delivered</small></article>
+          <article><span>Tonnes shipped</span><strong data-stat="tonnesShipped">—</strong><small>accepted volume</small></article>
+          <article><span>Services per trade</span><strong data-stat="servicesPerTrade">—</strong><small>partner services used</small></article>
+          <article><span>Revenue per trade</span><strong data-stat="revenuePerTrade">—</strong><small>trade + service fees</small></article>
+          <article><span>Non-founder share</span><strong data-stat="nonFounderSupplierShare">—</strong><small>independent exporters</small></article>
+          <article><span>Days to accept quote</span><strong data-stat="avgDaysToAcceptQuote">—</strong><small>request → trade</small></article>
+          <article><span>Repeat buyers</span><strong data-stat="repeatBuyers">—</strong><small>2+ accepted trades</small></article>
+        </section>
+
+        <section class="phase-panel phase-revenue-panel">
           <div class="phase-panel-heading">
             <div>
-              <p class="phase-kicker">Supply discovery</p>
-              <h2>Latest verified supply</h2>
+              <p class="phase-kicker">Unit economics</p>
+              <h2>Borderless revenue breakdown</h2>
             </div>
-            <a href="index.html#supply">Browse catalog →</a>
+            <span class="phase-panel-caption">Fees recorded across trades and partner service pillars</span>
           </div>
-          <div class="phase-product-list" data-dashboard-products>
-            <div class="phase-empty">Loading products...</div>
+          <div class="phase-revenue-grid" data-revenue-split>
+            <article><span>Trade facilitation fee</span><strong data-rev="tradeFee">$0</strong><small>direct trade fee</small></article>
+            <article><span>Logistics &amp; freight</span><strong data-rev="logistics">$0</strong><small>forwarder commission</small></article>
+            <article><span>Inspection &amp; lab</span><strong data-rev="quality">$0</strong><small>lab referral fee</small></article>
+            <article><span>Payments &amp; finance</span><strong data-rev="payment">$0</strong><small>licensed partner referral</small></article>
           </div>
-        </div>
+        </section>
 
-        <aside class="phase-panel phase-principle">
-          <p class="phase-kicker">Operating principle</p>
-          <blockquote>Build liquidity before complexity.</blockquote>
-          <p>Borderless coordinates relationships and milestones while licensed ecosystem partners handle inspection, freight, and settlement.</p>
-        </aside>
-      </section>
+        <section class="phase-content-grid">
+          <div class="phase-panel phase-panel-wide">
+            <div class="phase-panel-heading">
+              <div>
+                <p class="phase-kicker">Commercial progress</p>
+                <h2>Accepted trades and next steps</h2>
+              </div>
+              <a href="opportunities.html">View all trades →</a>
+            </div>
+            <div class="phase-table" data-dashboard-opportunities>
+              <div class="phase-empty">Loading trades...</div>
+            </div>
+          </div>
+
+          <aside class="phase-panel">
+            <div class="phase-panel-heading">
+              <div>
+                <p class="phase-kicker">Partner delivery</p>
+                <h2>Services around each trade</h2>
+              </div>
+            </div>
+            <div class="phase-checklist">
+              <a href="opportunities.html"><span>01</span><div><strong>Logistics &amp; freight</strong><small>Partner quotes and vessel milestone tracking.</small></div><b>→</b></a>
+              <a href="opportunities.html"><span>02</span><div><strong>Quality inspection</strong><small>Lab booking and pass/fail certificate status.</small></div><b>→</b></a>
+              <a href="opportunities.html"><span>03</span><div><strong>Payments &amp; finance</strong><small>Licensed partner settlement. Zero held funds.</small></div><b>→</b></a>
+              <a href="opportunities.html"><span>04</span><div><strong>Market intelligence</strong><small>Public-data corridor price benchmarks.</small></div><b>→</b></a>
+            </div>
+          </aside>
+        </section>
+
+        <section class="phase-panel phase-journey-panel">
+          <div class="phase-panel-heading">
+            <div>
+              <p class="phase-kicker">Shared trade workflow</p>
+              <h2>Eight steps. One quality gate.</h2>
+            </div>
+            <a href="opportunities.html">Open trade tracker →</a>
+          </div>
+          <div class="phase-mini-journey phase-v2-journey">
+            <div><span>01</span><strong>Request reviewed</strong><small>Trade team</small></div>
+            <div><span>02</span><strong>Exporters matched</strong><small>3–5 vetted</small></div>
+            <div><span>03</span><strong>Quote accepted</strong><small>Buyer action</small></div>
+            <div><span>04</span><strong>Contract &amp; terms</strong><small>Both parties</small></div>
+            <div><span>05</span><strong>Inspection</strong><small>Quality gate</small></div>
+            <div><span>06</span><strong>Cargo &amp; dispatch</strong><small>Exporter + freight</small></div>
+            <div><span>07</span><strong>Delivery confirmed</strong><small>Buyer action</small></div>
+            <div><span>08</span><strong>Payment settled</strong><small>Licensed partner</small></div>
+          </div>
+        </section>
+
+        <section class="phase-content-grid">
+          <div class="phase-panel phase-panel-wide">
+            <div class="phase-panel-heading">
+              <div>
+                <p class="phase-kicker">Supply discovery</p>
+                <h2>Latest verified supply</h2>
+              </div>
+              <a href="index.html#supply">Browse catalog →</a>
+            </div>
+            <div class="phase-product-list" data-dashboard-products>
+              <div class="phase-empty">Loading products...</div>
+            </div>
+          </div>
+
+          <aside class="phase-panel phase-principle">
+            <p class="phase-kicker">Operating principle</p>
+            <blockquote>Build liquidity before complexity.</blockquote>
+            <p>Borderless coordinates relationships and milestones while licensed ecosystem partners handle inspection, freight, and settlement.</p>
+          </aside>
+        </section>
+      </div>
     </main>
 
     <footer class="home-footer">

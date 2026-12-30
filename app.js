@@ -1600,6 +1600,11 @@ function getPriceAlert(commodityId) {
   return alerts[commodityId] || null;
 }
 
+function getActiveAlertCurrency() {
+  const activeCode = typeof getInitialTradeCurrency === 'function' ? getInitialTradeCurrency() : 'USD';
+  return (typeof TRADE_CURRENCIES !== 'undefined' && TRADE_CURRENCIES[activeCode]) || { code: 'USD', symbol: '$', rate: 1, inputDecimals: 2 };
+}
+
 function initPriceAlerts() {
   const modal = document.getElementById('priceAlertModal');
   const modalClose = document.getElementById('priceAlertModalClose');
@@ -1607,6 +1612,8 @@ function initPriceAlerts() {
   const commodityIdInput = document.getElementById('alertCommodityId');
   const commodityNameEl = document.getElementById('alertCommodityName');
   const currentPriceEl = document.getElementById('alertCurrentPrice');
+  const targetPriceLabelEl = document.getElementById('alertTargetPriceLabel');
+  const currencyPrefixEl = document.getElementById('alertCurrencyPrefix');
   const conditionSelect = document.getElementById('alertCondition');
   const targetPriceInput = document.getElementById('alertTargetPrice');
   const removeBtn = document.getElementById('alertRemoveBtn');
@@ -1625,12 +1632,16 @@ function initPriceAlerts() {
     });
   }
 
-  // Preset chips click
+  // Preset chips click (uses currently displayed currency price)
   document.querySelectorAll('.preset-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const pct = Number(btn.getAttribute('data-preset') || '0');
-      const basePrice = Number(currentPriceEl.dataset.basePrice || '1000');
-      const calculated = Math.round(basePrice * (1 + pct / 100));
+      const curr = getActiveAlertCurrency();
+      const baseUsd = Number(currentPriceEl?.dataset.basePrice || '1000');
+      const baseDisplay = baseUsd * curr.rate;
+      const calculated = curr.inputDecimals === 0
+        ? Math.round(baseDisplay * (1 + pct / 100))
+        : Math.round(baseDisplay * (1 + pct / 100) * 100) / 100;
       if (targetPriceInput) targetPriceInput.value = calculated;
     });
   });
@@ -1640,25 +1651,45 @@ function initPriceAlerts() {
     const toggleBtn = event.target.closest('.price-alert-toggle-btn');
     if (!toggleBtn) return;
 
+    const curr = getActiveAlertCurrency();
     const commodityId = toggleBtn.getAttribute('data-commodity-id');
     const commodityName = toggleBtn.getAttribute('data-commodity-name');
-    const price = Number(toggleBtn.getAttribute('data-commodity-price') || '1000');
+    const priceUsd = Number(toggleBtn.getAttribute('data-commodity-price') || '1000');
+    const displayPrice = priceUsd * curr.rate;
 
     if (commodityIdInput) commodityIdInput.value = commodityId;
     if (commodityNameEl) commodityNameEl.textContent = commodityName;
+    if (targetPriceLabelEl) targetPriceLabelEl.textContent = `Target price (${curr.code} / MT)`;
+    if (currencyPrefixEl) currencyPrefixEl.textContent = curr.symbol.trim();
     if (currentPriceEl) {
-      currentPriceEl.textContent = `$${price.toLocaleString()} / MT`;
-      currentPriceEl.dataset.basePrice = price;
+      const formattedCurr = typeof formatTradeCurrency === 'function'
+        ? formatTradeCurrency(displayPrice, curr.code, 0)
+        : `$${Math.round(displayPrice).toLocaleString()}`;
+      currentPriceEl.textContent = curr.code === 'USD'
+        ? `${formattedCurr} / MT`
+        : `${formattedCurr} / MT ($${Math.round(priceUsd).toLocaleString()} USD)`;
+      currentPriceEl.dataset.basePrice = String(priceUsd);
     }
 
     const existingAlert = getPriceAlert(commodityId);
     if (existingAlert) {
+      const savedUsd = Number(existingAlert.targetPriceUsd ?? existingAlert.targetPrice ?? priceUsd);
+      const convertedTarget = savedUsd * curr.rate;
       if (conditionSelect) conditionSelect.value = existingAlert.condition;
-      if (targetPriceInput) targetPriceInput.value = existingAlert.targetPrice;
+      if (targetPriceInput) {
+        targetPriceInput.value = curr.inputDecimals === 0
+          ? String(Math.round(convertedTarget))
+          : String(Math.round(convertedTarget * 100) / 100);
+      }
       if (removeBtn) removeBtn.style.display = 'inline-block';
     } else {
+      const defaultDisplay = displayPrice * 0.95;
       if (conditionSelect) conditionSelect.value = 'below';
-      if (targetPriceInput) targetPriceInput.value = Math.round(price * 0.95); // default -5%
+      if (targetPriceInput) {
+        targetPriceInput.value = curr.inputDecimals === 0
+          ? String(Math.round(defaultDisplay))
+          : String(Math.round(defaultDisplay * 100) / 100);
+      }
       if (removeBtn) removeBtn.style.display = 'none';
     }
 
@@ -1685,24 +1716,28 @@ function initPriceAlerts() {
     });
   }
 
-  // Form submit to save alert
+  // Form submit to save alert (normalizes threshold to USD base while displaying active currency)
   if (alertForm) {
     alertForm.addEventListener('submit', (e) => {
       e.preventDefault();
+      const curr = getActiveAlertCurrency();
       const commodityId = commodityIdInput.value;
       const commodityName = commodityNameEl.textContent;
-      const currentPrice = Number(currentPriceEl.dataset.basePrice || 0);
+      const currentPriceUsd = Number(currentPriceEl.dataset.basePrice || 0);
       const condition = conditionSelect.value;
-      const targetPrice = Number(targetPriceInput.value);
+      const enteredTarget = Number(targetPriceInput.value);
 
-      if (!targetPrice || targetPrice <= 0) return;
+      if (!enteredTarget || enteredTarget <= 0) return;
 
+      const targetPriceUsd = Math.round((enteredTarget / curr.rate) * 100) / 100;
       const alert = {
         commodityId,
         commodityName,
-        currentPrice,
+        currentPrice: currentPriceUsd,
         condition,
-        targetPrice,
+        targetPrice: targetPriceUsd,
+        targetPriceUsd,
+        currency: curr.code,
         enabled: true,
         createdAt: new Date().toISOString()
       };
@@ -1711,19 +1746,20 @@ function initPriceAlerts() {
       updatePriceAlertToggleButtons();
       closeModal();
 
+      const formattedTarget = typeof formatTradeCurrency === 'function'
+        ? formatTradeCurrency(enteredTarget, curr.code, curr.inputDecimals === 0 ? 0 : 0)
+        : `$${enteredTarget.toLocaleString()}`;
       showToast({
         title: `Price Alert Active: ${commodityName}`,
-        description: `We will alert you immediately when price is ${condition === 'below' ? '≤' : '≥'} $${targetPrice.toLocaleString()} / MT.`,
+        description: `We will alert you immediately when price is ${condition === 'below' ? '≤' : '≥'} ${formattedTarget} / MT.`,
         severity: 'success',
         type: 'price_alert'
       });
 
-      // Run evaluation immediately against current state
       evaluatePriceAlerts(state.marketplace);
     });
   }
 
-  // Initial update of button states
   updatePriceAlertToggleButtons();
 
   // Background monitor evaluating alerts every 20 seconds
@@ -1742,18 +1778,27 @@ function initPriceAlerts() {
 function updatePriceAlertToggleButtons() {
   const alerts = getStoredPriceAlerts();
   const buttons = document.querySelectorAll('.price-alert-toggle-btn');
+  const curr = getActiveAlertCurrency();
 
   buttons.forEach((btn) => {
     const id = btn.getAttribute('data-commodity-id');
     const alert = alerts[id];
+    const span = document.createElement('span');
+    span.className = 'alert-btn-text';
     if (alert && alert.enabled) {
       btn.classList.add('active');
       const sym = alert.condition === 'below' ? '≤' : '≥';
-      btn.innerHTML = `<span class="alert-btn-text">Alert ${sym} $${alert.targetPrice}</span>`;
+      const baseUsd = Number(alert.targetPriceUsd ?? alert.targetPrice ?? 0);
+      const converted = baseUsd * curr.rate;
+      const formatted = typeof formatTradeCurrency === 'function'
+        ? formatTradeCurrency(converted, curr.code, 0)
+        : `$${Math.round(converted).toLocaleString()}`;
+      span.textContent = `Alert ${sym} ${formatted}`;
     } else {
       btn.classList.remove('active');
-      btn.innerHTML = `<span class="alert-btn-text">Set alert</span>`;
+      span.textContent = 'Set alert';
     }
+    btn.replaceChildren(span);
   });
 }
 
@@ -2211,9 +2256,13 @@ function renderBenchmarkCurrency(currencyCode) {
   document.querySelectorAll('.home-market-item b[data-benchmark-usd]').forEach((priceEl) => {
     const baseUsd = Number(priceEl.getAttribute('data-benchmark-usd') || 0);
     const converted = baseUsd * curr.rate;
-    const decimals = curr.code === 'NGN' ? 0 : 0;
-    priceEl.innerHTML = `${escapeHtml(formatTradeCurrency(converted, curr.code, decimals))} <small>/ MT</small>`;
+    const formatted = formatTradeCurrency(converted, curr.code, 0);
+    const unitEl = document.createElement('small');
+    unitEl.textContent = '/ MT';
+    priceEl.replaceChildren(document.createTextNode(`${formatted} `), unitEl);
   });
+
+  updatePriceAlertToggleButtons();
 }
 
 function initTariffCalculator() {
@@ -2273,11 +2322,11 @@ function initTariffCalculator() {
     if (els.totalCurrLabel) els.totalCurrLabel.textContent = curr.code;
     if (els.fxNote) els.fxNote.textContent = curr.fxLabel;
     if (els.price) {
-      els.price.step = String(curr.step);
+      els.price.step = 'any';
       els.price.value = formatInputMoney(baseFobPerMtUsd, curr.code);
     }
     if (els.freight) {
-      els.freight.step = String(curr.step);
+      els.freight.step = 'any';
       els.freight.value = formatInputMoney(baseFreightPerMtUsd, curr.code);
     }
   };
@@ -2351,12 +2400,15 @@ function initTariffCalculator() {
     }
 
     if (els.cta) {
+      const targetOut = curr.inputDecimals === 0
+        ? Math.round(unitPrice)
+        : Math.round(unitPrice * 100) / 100;
       const qs = new URLSearchParams({
         product: schedule.commodity.name,
         origin: els.origin.value,
         destination: schedule.dest.label,
         qty: String(Math.round(volume)),
-        targetPrice: String(Math.round(unitPrice)),
+        targetPrice: String(targetOut),
         currency: curr.code,
         incoterm: 'FOB',
       });
@@ -2388,6 +2440,11 @@ function initTariffCalculator() {
   });
 
   if (form) {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      calculate();
+    });
+
     els.commodity.addEventListener('change', () => {
       syncCorridorDefaults(true);
       calculate();

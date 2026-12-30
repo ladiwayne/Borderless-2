@@ -98,6 +98,10 @@ const DOC_TYPE_LABELS = {
 };
 
 function bindDocUploadAndDelete(container, ownerType, ownerId, uploadedBy, onChanged) {
+  container.dataset.docOwnerType = ownerType;
+  container.dataset.docOwnerId = ownerId;
+  container.dataset.docUploadedBy = uploadedBy;
+  container._docOnChanged = onChanged;
   const form = container.querySelector('[data-doc-upload-form]');
   const list = container.querySelector('[data-doc-list]');
   if (form && !form.dataset.bound) {
@@ -118,18 +122,18 @@ function bindDocUploadAndDelete(container, ownerType, ownerId, uploadedBy, onCha
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            ownerType,
-            ownerId,
+            ownerType: container.dataset.docOwnerType || ownerType,
+            ownerId: container.dataset.docOwnerId || ownerId,
             docType: docTypeSelect?.value || 'other',
             fileName: file.name,
             mimeType: file.type,
-            uploadedBy,
+            uploadedBy: container.dataset.docUploadedBy || uploadedBy,
             contentBase64,
           }),
         });
         form.reset();
         setText('[data-phase-success]', `${file.name} uploaded.`);
-        if (onChanged) await onChanged();
+        if (typeof container._docOnChanged === 'function') await container._docOnChanged();
       } catch (error) {
         setText('[data-phase-error]', error.message);
       } finally {
@@ -145,7 +149,7 @@ function bindDocUploadAndDelete(container, ownerType, ownerId, uploadedBy, onCha
       btn.disabled = true;
       try {
         await getJson(`/api/documents/${encodeURIComponent(btn.dataset.docDelete)}`, { method: 'DELETE' });
-        if (onChanged) await onChanged();
+        if (typeof container._docOnChanged === 'function') await container._docOnChanged();
       } catch (error) {
         setText('[data-phase-error]', error.message);
         btn.disabled = false;
@@ -157,21 +161,276 @@ function bindDocUploadAndDelete(container, ownerType, ownerId, uploadedBy, onCha
 async function setupDashboard() {
   const dashboard = document.querySelector('[data-phase-dashboard]');
   if (!dashboard) return;
-  try {
-    const data = await getJson('/api/dashboard');
-    Object.entries(data.stats).forEach(([key, value]) => setText(`[data-stat="${key}"]`, value));
+
+  const params = new URLSearchParams(window.location.search);
+  let activeTab = ['buyer', 'supplier', 'platform'].includes(params.get('view'))
+    ? params.get('view')
+    : (['buyer', 'supplier'].includes(params.get('role')) ? params.get('role') : 'buyer');
+  let activeBusinessId = params.get('business') || '';
+
+  if (!activeBusinessId && !params.get('role')) {
+    try {
+      const me = await getJson('/api/account/me');
+      if (me?.user?.companyId) activeBusinessId = me.user.companyId;
+      if (me?.user?.role && ['buyer', 'supplier'].includes(me.user.role)) activeTab = me.user.role;
+    } catch {}
+  }
+
+  const tabs = dashboard.querySelectorAll('[data-dashboard-tab]');
+  const pickerWrap = dashboard.querySelector('[data-dashboard-picker-wrap]');
+  const companyLabel = dashboard.querySelector('[data-dashboard-company-label]');
+  const companySelect = dashboard.querySelector('[data-dashboard-company-select]');
+  const workspaceView = dashboard.querySelector('[data-workspace-view]');
+  const scorecardView = dashboard.querySelector('[data-scorecard-view]');
+  const profileCta = dashboard.querySelector('[data-dashboard-profile-cta]');
+  const primaryCta = dashboard.querySelector('[data-dashboard-primary-cta]');
+
+  const rfqStatusLabels = {
+    under_review: 'Under review',
+    awaiting_match: 'Matching exporters',
+    live: 'Accepting quotes',
+    quotes_in: 'Quotes received',
+    accepted: 'Trade opened',
+    closed: 'Closed',
+    archived: 'Archived',
+  };
+
+  const renderWorkspace = (data) => {
+    const allBusinesses = Array.isArray(data.businesses) ? data.businesses : [];
+    const ws = data.workspace;
+    if (ws?.company && !params.get('view') && ['buyer', 'supplier'].includes(ws.role) && activeTab !== 'platform') {
+      activeTab = ws.role;
+      activeBusinessId = ws.company.id;
+    }
+
+    tabs.forEach((tab) => {
+      const isActive = tab.dataset.dashboardTab === activeTab;
+      tab.classList.toggle('active', isActive);
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    const isPlatform = activeTab === 'platform';
+    if (workspaceView) workspaceView.hidden = isPlatform;
+    if (scorecardView) scorecardView.hidden = !isPlatform;
+    if (pickerWrap) pickerWrap.hidden = isPlatform;
+
+    if (companyLabel) {
+      companyLabel.textContent = activeTab === 'supplier' ? 'Active exporter company' : 'Active buyer company';
+    }
+
+    if (companySelect) {
+      const roleFilter = activeTab === 'supplier' ? 'supplier' : 'buyer';
+      const filtered = allBusinesses.filter((b) => b.role === roleFilter);
+      companySelect.innerHTML = filtered.map((b) => (
+        `<option value="${escapePhaseHtml(b.id)}">${escapePhaseHtml(b.name)} · ${escapePhaseHtml(b.country)} (${escapePhaseHtml(b.verificationStatus)})</option>`
+      )).join('') || '<option value="">No companies registered</option>';
+      if (ws?.company?.id && filtered.some((b) => b.id === ws.company.id)) {
+        companySelect.value = ws.company.id;
+      }
+    }
+
+    if (!isPlatform && ws?.company) {
+      const comp = ws.company;
+      const isBuyer = ws.role === 'buyer';
+      const profileHref = `profile.html?business=${encodeURIComponent(comp.id)}`;
+      if (profileCta) {
+        profileCta.href = profileHref;
+        profileCta.textContent = `${isBuyer ? 'Buyer' : 'Exporter'} profile →`;
+      }
+      if (primaryCta) {
+        primaryCta.href = isBuyer ? 'rfqs.html#request' : `${profileHref}#publish`;
+        primaryCta.textContent = isBuyer ? 'Post buyer request →' : 'Publish supply lot →';
+      }
+
+      setText('[data-ws-kicker]', isBuyer ? 'Buyer / importer workspace' : 'Exporter / supplier workspace');
+      setText('[data-ws-company-name]', comp.name);
+      const cats = (comp.categories || []).join(', ') || 'General commodities';
+      const mkts = (comp.markets || []).join(', ') || 'Cross-border corridors';
+      setText('[data-ws-company-meta]', `${comp.country} · ${cats} · Corridors: ${mkts}`);
+
+      const wsStatusEl = dashboard.querySelector('[data-ws-status]');
+      if (wsStatusEl) {
+        wsStatusEl.textContent = comp.verificationStatus || 'pending';
+        wsStatusEl.className = `phase-status phase-status-${comp.verificationStatus || 'pending'}`;
+      }
+      dashboard.querySelectorAll('[data-ws-profile-link], [data-ws-profile-aside-link]').forEach((el) => {
+        el.href = profileHref;
+      });
+
+      const kpiBox = dashboard.querySelector('[data-workspace-kpis]');
+      if (kpiBox) {
+        const kpis = ws.kpis || {};
+        const cards = isBuyer
+          ? [
+              ['Open buyer requests', kpis.openRequests ?? 0, 'Active tenders'],
+              ['Quotes received', kpis.quotesReceived ?? 0, 'From matched exporters'],
+              ['Active imports / trades', kpis.activeTrades ?? 0, 'Contract to settlement'],
+              ['Volume requested', `${Number(kpis.tonnesCommitted || 0).toLocaleString()} MT`, 'Total tender volume'],
+            ]
+          : [
+              ['Matched tenders', kpis.matchedRequests ?? 0, 'Assigned by trade ops'],
+              ['Quotes submitted', kpis.quotesSubmitted ?? 0, 'Active commercial offers'],
+              ['Active export orders', kpis.activeOrders ?? 0, `${Number(kpis.tonnesAllocated || 0).toLocaleString()} MT committed`],
+              ['Verified supply lots', kpis.listedLots ?? 0, 'Published catalog SKUs'],
+            ];
+        kpiBox.innerHTML = cards.map(([label, val, sub]) => (
+          `<article><span>${escapePhaseHtml(label)}</span><strong>${escapePhaseHtml(val)}</strong><small>${escapePhaseHtml(sub)}</small></article>`
+        )).join('');
+      }
+
+      setText('[data-ws-rfqs-kicker]', isBuyer ? 'Demand pipeline' : 'Matched tender inbox');
+      setText('[data-ws-rfqs-title]', isBuyer ? 'Purchase requests & incoming quotes' : 'Matched buyer requests awaiting quote');
+      const rfqLink = dashboard.querySelector('[data-ws-rfqs-link]');
+      if (rfqLink) {
+        rfqLink.href = isBuyer ? 'rfqs.html' : 'rfqs.html';
+        rfqLink.textContent = isBuyer ? 'Manage requests & quotes →' : 'Submit exporter quote →';
+      }
+
+      const rfqBox = dashboard.querySelector('[data-workspace-rfqs]');
+      if (rfqBox) {
+        const list = Array.isArray(ws.rfqs) ? ws.rfqs : [];
+        if (list.length) {
+          rfqBox.innerHTML = list.map((rfq) => {
+            const label = rfqStatusLabels[rfq.status] || rfq.status;
+            const statusClass = ['quotes_in', 'accepted'].includes(rfq.status) ? 'qualified' : rfq.status === 'live' ? 'matched' : 'pending';
+            const rightText = isBuyer
+              ? `${rfq.quoteCount || 0} quote${rfq.quoteCount === 1 ? '' : 's'}`
+              : (rfq.myQuote ? `Quoted ${rfq.myQuote.currency} ${Number(rfq.myQuote.price || 0).toLocaleString()}` : `${rfq.currency || 'USD'} ${Number(rfq.targetPrice || 0).toLocaleString()} / MT`);
+            return `<a class="phase-table-row" href="rfqs.html">
+              <span><strong>${escapePhaseHtml(rfq.title)}</strong><small>${escapePhaseHtml(rfq.locationLabel || '')} · ${Number(rfq.qty || 0).toLocaleString()} MT · ${escapePhaseHtml(rfq.incoterm || 'FOB')}</small></span>
+              <span class="phase-status phase-status-${statusClass}">${escapePhaseHtml(label)}</span>
+              <b>${escapePhaseHtml(rightText)}</b>
+            </a>`;
+          }).join('');
+        } else {
+          rfqBox.innerHTML = isBuyer
+            ? '<div class="phase-empty">No purchase requests recorded for this buyer yet. <a href="rfqs.html#request">Post a buyer request →</a></div>'
+            : '<div class="phase-empty">No buyer requests currently matched to this exporter. <a href="rfqs.html">Browse open tenders →</a></div>';
+        }
+      }
+
+      const summaryBox = dashboard.querySelector('[data-workspace-profile-summary]');
+      if (summaryBox) {
+        const prog = ws.verificationProgress || { passed: 0, total: 5 };
+        const items = isBuyer
+          ? [
+              ['Verification progress', `${prog.passed} of ${prog.total} trust checks passed`],
+              ['Importer licence', comp.exportRegistration || 'Pending upload'],
+              ['Receiving hub / port', comp.warehouseLocation || 'Not specified'],
+              ['Monthly sourcing demand', comp.monthlyCapacity ? `${comp.monthlyCapacity} MT` : 'Not specified'],
+              ['Contact', [comp.phone, comp.email].filter(Boolean).join(' · ') || 'Add contact in profile'],
+            ]
+          : [
+              ['Verification progress', `${prog.passed} of ${prog.total} trust checks passed`],
+              ['Export licence / NEPC', comp.exportRegistration || 'Pending upload'],
+              ['Warehouse facility', comp.warehouseLocation || 'Not specified'],
+              ['Monthly export capacity', comp.monthlyCapacity ? `${comp.monthlyCapacity} MT` : 'Not specified'],
+              ['Contact', [comp.phone, comp.email].filter(Boolean).join(' · ') || 'Add contact in profile'],
+            ];
+        summaryBox.innerHTML = `<dl class="workspace-facts">${items.map(([k, v]) => `<div><dt>${escapePhaseHtml(k)}</dt><dd>${escapePhaseHtml(v)}</dd></div>`).join('')}</dl>
+          <a class="phase-button phase-button-secondary workspace-full-btn" href="${profileHref}">Update profile &amp; documents →</a>`;
+      }
+
+      const tradeBox = dashboard.querySelector('[data-workspace-trades]');
+      if (tradeBox) {
+        const trades = Array.isArray(ws.trades) ? ws.trades : [];
+        if (trades.length) {
+          tradeBox.innerHTML = trades.map((opp) => {
+            const st = normalizeTradeStatus(opp.status);
+            const label = { quote_accepted: 'Quote accepted', contracting: 'Contract & terms', inspection: 'Inspection', cargo_ready: 'Cargo ready', in_transit: 'In transit', arrived: 'At destination', delivered: 'Delivered', settled: 'Settled', matching: 'Matching', cancelled: 'Cancelled' }[st] || st;
+            return `<a class="phase-table-row" href="opportunities.html?opportunity=${encodeURIComponent(opp.id)}">
+              <span><strong>${escapePhaseHtml(opp.title)}</strong><small>${escapePhaseHtml(opp.nextAction || '')} · Step ${Number(opp.doneSteps || 0)} of ${Number(opp.totalSteps || 8)}</small></span>
+              <span class="phase-status phase-status-${escapePhaseHtml(st)}">${escapePhaseHtml(label)}</span>
+              <b>${escapePhaseHtml(opp.value || '—')}</b>
+            </a>`;
+          }).join('');
+        } else {
+          tradeBox.innerHTML = '<div class="phase-empty">No active trades for this company yet. <a href="opportunities.html">Explore trade tracker →</a></div>';
+        }
+      }
+
+      setText('[data-ws-right-kicker]', isBuyer ? 'Recommended counterparties' : 'Supply catalog');
+      setText('[data-ws-right-title]', isBuyer ? 'Verified exporters for your corridors' : 'Published supply listings');
+      const rightLink = dashboard.querySelector('[data-ws-right-link]');
+      if (rightLink) {
+        rightLink.href = isBuyer ? 'companies.html' : `${profileHref}#publish`;
+        rightLink.textContent = isBuyer ? 'All verified companies →' : 'Add listing →';
+      }
+      const rightList = dashboard.querySelector('[data-workspace-right-list]');
+      if (rightList) {
+        if (isBuyer) {
+          const exporters = Array.isArray(ws.recommendedExporters) ? ws.recommendedExporters : [];
+          rightList.innerHTML = exporters.map((exp) => (
+            `<a class="phase-table-row workspace-compact-row" href="profile.html?business=${encodeURIComponent(exp.id)}">
+              <span><strong>${escapePhaseHtml(exp.name)}</strong><small>${escapePhaseHtml(exp.country)} · ${escapePhaseHtml((exp.categories || []).join(', '))}</small></span>
+              <span class="phase-status phase-status-${escapePhaseHtml(exp.verificationStatus)}">${escapePhaseHtml(exp.verificationStatus)}</span>
+              <b>Profile →</b>
+            </a>`
+          )).join('') || '<div class="phase-empty">No verified exporters available yet.</div>';
+        } else {
+          const prods = Array.isArray(ws.products) ? ws.products : [];
+          rightList.innerHTML = prods.map(renderProductRow).join('') || `<div class="phase-empty">No supply lots published yet. <a href="${profileHref}#publish">Publish your first listing →</a></div>`;
+        }
+      }
+    }
+
+    // Platform Scorecard metrics (preserved for Platform Scorecard tab)
+    Object.entries(data.stats || {}).forEach(([key, value]) => setText(`[data-stat="${key}"]`, value));
     if (data.revenueSplit) {
       Object.entries(data.revenueSplit).forEach(([key, value]) => {
         setText(`[data-rev="${key}"]`, `$${Number(value || 0).toLocaleString()}`);
       });
     }
     const opportunityList = document.querySelector('[data-dashboard-opportunities]');
-    if (opportunityList) opportunityList.innerHTML = data.opportunities.map(renderOpportunityRow).join('');
+    if (opportunityList) opportunityList.innerHTML = (data.opportunities || []).map(renderOpportunityRow).join('');
     const productList = document.querySelector('[data-dashboard-products]');
-    if (productList) productList.innerHTML = data.latestProducts.map(renderProductRow).join('');
-  } catch (error) {
-    setText('[data-phase-error]', error.message);
-  }
+    if (productList) productList.innerHTML = (data.latestProducts || []).map(renderProductRow).join('');
+  };
+
+  const loadDashboardState = async (roleOverride = '', bizOverride = '') => {
+    setText('[data-phase-error]', '');
+    const qs = new URLSearchParams();
+    if (roleOverride && roleOverride !== 'platform') qs.set('role', roleOverride);
+    if (bizOverride) qs.set('businessId', bizOverride);
+    try {
+      const data = await getJson(`/api/dashboard${qs.toString() ? `?${qs.toString()}` : ''}`);
+      renderWorkspace(data);
+    } catch (error) {
+      setText('[data-phase-error]', error.message);
+    }
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeTab = tab.dataset.dashboardTab || 'buyer';
+      const url = new URL(window.location.href);
+      url.searchParams.set('view', activeTab);
+      if (activeTab === 'platform') {
+        url.searchParams.delete('role');
+        url.searchParams.delete('business');
+      } else {
+        url.searchParams.set('role', activeTab);
+      }
+      window.history.replaceState({}, '', url.toString());
+      if (activeTab === 'platform') {
+        loadDashboardState('', activeBusinessId);
+      } else {
+        loadDashboardState(activeTab, '');
+      }
+    });
+  });
+
+  companySelect?.addEventListener('change', () => {
+    activeBusinessId = companySelect.value;
+    const url = new URL(window.location.href);
+    if (activeBusinessId) url.searchParams.set('business', activeBusinessId);
+    url.searchParams.set('role', activeTab === 'supplier' ? 'supplier' : 'buyer');
+    url.searchParams.set('view', activeTab);
+    window.history.replaceState({}, '', url.toString());
+    loadDashboardState(activeTab, activeBusinessId);
+  });
+
+  await loadDashboardState(activeTab === 'platform' ? '' : activeTab, activeBusinessId);
 }
 
 async function setupBusinessDirectory() {
@@ -196,12 +455,59 @@ async function setupBusinessDirectory() {
 async function setupProfile() {
   const profile = document.querySelector('[data-phase-profile]');
   if (!profile) return;
-  const businessId = new URLSearchParams(window.location.search).get('business') || profile.dataset.businessId || 'b1';
+
+  const params = new URLSearchParams(window.location.search);
+  let businessId = params.get('business') || profile.dataset.businessId || '';
+  if (!businessId) {
+    try {
+      const me = await getJson('/api/account/me');
+      if (me?.user?.companyId) businessId = me.user.companyId;
+    } catch {}
+  }
+  if (!businessId) businessId = 'b1';
+
   const status = document.querySelector('[data-profile-status]');
   const form = document.querySelector('[data-verification-form]');
   const saveForm = document.querySelector('[data-profile-save-form]');
   const checklistPanel = document.querySelector('[data-verification-checklist-panel]');
   const docsPanel = document.querySelector('[data-company-docs-panel]');
+  const companySelect = document.querySelector('[data-profile-company-select]');
+  const roleFilterTabs = document.querySelectorAll('[data-profile-role-filter]');
+  const publicLink = document.querySelector('[data-profile-public-link]');
+  const dashboardLink = document.querySelector('[data-profile-dashboard-link]');
+
+  const exporterSupplyPanel = document.querySelector('[data-exporter-supply-panel]');
+  const exporterProductsPanel = document.querySelector('[data-exporter-products-panel]');
+  const buyerSourcingPanel = document.querySelector('[data-buyer-sourcing-panel]');
+  const buyerRfqsBox = document.querySelector('[data-profile-buyer-rfqs]');
+  const tradesBox = document.querySelector('[data-profile-trades]');
+
+  let allBusinesses = [];
+  let roleFilter = 'all';
+  let currentBusiness = null;
+
+  const renderCompanySelect = () => {
+    if (!companySelect) return;
+    const filtered = roleFilter === 'all'
+      ? allBusinesses
+      : allBusinesses.filter((b) => b.role === roleFilter);
+    const buyers = filtered.filter((b) => b.role === 'buyer');
+    const exporters = filtered.filter((b) => b.role === 'supplier');
+
+    const renderOpts = (list) => list.map((b) => (
+      `<option value="${escapePhaseHtml(b.id)}">${escapePhaseHtml(b.name)} · ${escapePhaseHtml(b.country)} (${escapePhaseHtml(b.verificationStatus)})</option>`
+    )).join('');
+
+    let html = '';
+    if (buyers.length) html += `<optgroup label="Buyers / Importers">${renderOpts(buyers)}</optgroup>`;
+    if (exporters.length) html += `<optgroup label="Exporters / Suppliers">${renderOpts(exporters)}</optgroup>`;
+    companySelect.innerHTML = html || '<option value="">No companies match filter</option>';
+    if (filtered.some((b) => b.id === businessId)) {
+      companySelect.value = businessId;
+    } else if (filtered[0]) {
+      companySelect.value = filtered[0].id;
+    }
+  };
 
   const renderChecklist = (business, uploadedDocs = []) => {
     if (!checklistPanel) return;
@@ -217,7 +523,7 @@ async function setupProfile() {
     const items = [
       ['cacRegistration', 'Company registration (CAC) checked'],
       ['exportRegistration', business.role === 'buyer' ? 'Importer licence checked' : 'Export registration (NEPC) checked'],
-      ['warehouseVisit', 'Site or warehouse visit completed'],
+      ['warehouseVisit', business.role === 'buyer' ? 'Receiving hub / site confirmed' : 'Site or warehouse visit completed'],
       ['references', 'Business references checked'],
       ['documentsSeen', 'Supporting documents reviewed'],
     ];
@@ -231,52 +537,166 @@ async function setupProfile() {
     }).join('');
   };
 
-  let currentBusiness = null;
-  const loadCompanyDocs = async () => {
+  const applyRoleCopy = (business) => {
+    const isBuyer = business.role === 'buyer';
+    setText('[data-profile-kicker]', isBuyer ? 'Buyer / importer profile' : 'Exporter / supplier profile');
+    setText('[data-profile-role-badge]', isBuyer ? 'Buyer / Importer' : 'Exporter / Supplier');
+    setText('[data-profile-established]', business.yearEstablished ? `Est. ${business.yearEstablished}` : 'Year pending');
+    setText('[data-profile-form-title]', isBuyer ? 'Buyer credentials & sourcing scope' : 'Exporter details & supply capacity');
+    setText('[data-role-label-licence]', isBuyer ? 'Importer licence / permit' : 'Export licence / NEPC');
+    setText('[data-role-label-warehouse]', isBuyer ? 'Receiving hub / destination warehouse' : 'Warehouse location');
+    setText('[data-role-label-capacity]', isBuyer ? 'Monthly import volume (MT)' : 'Monthly export capacity (MT)');
+    setText('[data-role-label-markets]', isBuyer ? 'Target origin corridors' : 'Markets served');
+    setText('[data-role-label-categories]', isBuyer ? 'Commodities sourced' : 'Product categories');
+    setText('[data-role-label-certs]', isBuyer ? 'Compliance standards' : 'Certifications');
+    setText('[data-role-label-desc]', isBuyer ? 'What you procure' : 'What you trade');
+    setText('[data-role-summary-markets]', isBuyer ? 'Target corridors' : 'Markets served');
+    setText('[data-role-summary-categories]', isBuyer ? 'Commodities sourced' : 'Product categories');
+    setText('[data-role-summary-certs]', isBuyer ? 'Compliance standards' : 'Certifications');
+
+    if (publicLink) publicLink.href = `company.html?business=${encodeURIComponent(business.id)}`;
+    if (dashboardLink) {
+      dashboardLink.href = `dashboard.html?business=${encodeURIComponent(business.id)}&role=${encodeURIComponent(business.role)}&view=${encodeURIComponent(business.role)}`;
+      dashboardLink.textContent = isBuyer ? 'Open buyer desk →' : 'Open exporter desk →';
+    }
+  };
+
+  const loadCompanyDocs = async (targetId) => {
     if (!docsPanel) return;
     const list = docsPanel.querySelector('[data-doc-list]');
     if (!list) return;
     try {
-      const docData = await getJson(`/api/documents?ownerType=company&ownerId=${encodeURIComponent(businessId)}`);
+      const docData = await getJson(`/api/documents?ownerType=company&ownerId=${encodeURIComponent(targetId)}`);
       const docs = Array.isArray(docData.items) ? docData.items : [];
       list.innerHTML = renderDocumentItems(docs, DOC_TYPE_LABELS);
-      if (currentBusiness) renderChecklist(currentBusiness, docs);
+      if (currentBusiness && currentBusiness.id === targetId) renderChecklist(currentBusiness, docs);
     } catch (error) {
       list.innerHTML = `<div class="phase-empty">${escapePhaseHtml(error.message)}</div>`;
     }
   };
 
+  const loadBusinessProfile = async (id) => {
+    businessId = id;
+    profile.dataset.businessId = id;
+    setText('[data-phase-error]', '');
+    setText('[data-phase-success]', '');
+    try {
+      const data = await getJson(`/api/businesses/${encodeURIComponent(businessId)}`);
+      const business = data.item;
+      currentBusiness = business;
+
+      document.querySelectorAll('[data-profile-field]').forEach((element) => {
+        const key = element.dataset.profileField;
+        const val = Array.isArray(business[key]) ? business[key].join(', ') : (business[key] || '');
+        if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) element.value = val;
+        else element.textContent = val || '—';
+      });
+      applyRoleCopy(business);
+
+      const avatar = document.querySelector('.phase-avatar-large');
+      if (avatar && business.name) avatar.textContent = business.name.charAt(0).toUpperCase();
+      renderChecklist(business, []);
+
+      if (status) {
+        status.textContent = business.verificationStatus;
+        status.className = `phase-status phase-status-${business.verificationStatus}`;
+      }
+      const verificationMessage = document.querySelector('[data-phase-success]');
+      if (form) {
+        if (['verified', 'pending'].includes(business.verificationStatus)) {
+          form.hidden = true;
+          if (verificationMessage) {
+            verificationMessage.textContent = business.verificationStatus === 'verified'
+              ? `${business.name} is verified. Counterparties see this badge across requests and trades.`
+              : `Verification for ${business.name} is currently under review by Borderless ops.`;
+          }
+        } else {
+          form.hidden = false;
+          const submit = form.querySelector('[type="submit"]');
+          if (submit) submit.textContent = business.verificationStatus === 'rejected' ? 'Resubmit for verification' : 'Submit for verification →';
+        }
+      }
+
+      const isBuyer = business.role === 'buyer';
+      if (exporterSupplyPanel) exporterSupplyPanel.hidden = isBuyer;
+      if (exporterProductsPanel) exporterProductsPanel.hidden = isBuyer;
+      if (buyerSourcingPanel) buyerSourcingPanel.hidden = !isBuyer;
+
+      const listingForm = document.querySelector('[data-product-listing-form]');
+      if (listingForm && !isBuyer) {
+        if (listingForm.elements.exporterBusinessId) listingForm.elements.exporterBusinessId.value = business.id;
+        if (listingForm.elements.exporter) listingForm.elements.exporter.value = business.name || '';
+        if (listingForm.elements.country) listingForm.elements.country.value = business.country || '';
+      }
+
+      const products = document.querySelector('[data-profile-products]');
+      if (products) {
+        products.innerHTML = (business.products || []).map(renderProductRow).join('') || '<div class="phase-empty">No export supply listings published yet.</div>';
+      }
+
+      if (buyerRfqsBox) {
+        const bRfqs = Array.isArray(business.rfqs) ? business.rfqs : [];
+        buyerRfqsBox.innerHTML = bRfqs.map((rfq) => {
+          const quotes = Array.isArray(rfq.quotes) ? rfq.quotes.length : 0;
+          const stClass = ['quotes_in', 'accepted'].includes(rfq.status) ? 'qualified' : rfq.status === 'live' ? 'matched' : 'pending';
+          return `<a class="phase-table-row" href="rfqs.html">
+            <span><strong>${escapePhaseHtml(rfq.title)}</strong><small>${escapePhaseHtml(rfq.locationLabel || '')} · ${Number(rfq.qty || 0).toLocaleString()} MT · ${escapePhaseHtml(rfq.currency || 'USD')} ${Number(rfq.targetPrice || 0).toLocaleString()} / MT</small></span>
+            <span class="phase-status phase-status-${stClass}">${escapePhaseHtml(String(rfq.status || '').replaceAll('_', ' '))}</span>
+            <b>${quotes} quote${quotes === 1 ? '' : 's'}</b>
+          </a>`;
+        }).join('') || '<div class="phase-empty">No purchase requests submitted by this buyer yet. <a href="rfqs.html#request">Post a buyer request →</a></div>';
+      }
+
+      if (tradesBox) {
+        const bTrades = Array.isArray(business.trades) ? business.trades : [];
+        tradesBox.innerHTML = bTrades.map(renderOpportunityRow).join('') || '<div class="phase-empty">No active or completed trades recorded yet.</div>';
+      }
+
+      if (docsPanel) {
+        bindDocUploadAndDelete(docsPanel, 'company', businessId, business.name || 'Member', () => loadCompanyDocs(businessId));
+        await loadCompanyDocs(businessId);
+      }
+      renderCompanySelect();
+    } catch (error) {
+      setText('[data-phase-error]', error.message);
+    }
+  };
+
+  window.reloadActiveBusinessProfile = () => loadBusinessProfile(businessId);
+
   try {
-    const data = await getJson(`/api/businesses/${encodeURIComponent(businessId)}`);
-    const business = data.item;
-    currentBusiness = business;
-    document.querySelectorAll('[data-profile-field]').forEach((element) => {
-      const key = element.dataset.profileField;
-      const val = Array.isArray(business[key]) ? business[key].join(', ') : (business[key] || '');
-      if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) element.value = val;
-      else element.textContent = val || '—';
+    const dir = await getJson('/api/businesses');
+    allBusinesses = Array.isArray(dir.items) ? dir.items : [];
+  } catch {}
+  renderCompanySelect();
+
+  roleFilterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      roleFilter = tab.dataset.profileRoleFilter || 'all';
+      roleFilterTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      renderCompanySelect();
+      const firstMatch = companySelect?.value;
+      if (firstMatch && firstMatch !== businessId) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('business', firstMatch);
+        window.history.replaceState({}, '', url.toString());
+        loadBusinessProfile(firstMatch);
+      }
     });
-    const avatar = document.querySelector('.phase-avatar-large');
-    if (avatar && business.name) avatar.textContent = business.name.charAt(0).toUpperCase();
-    renderChecklist(business, []);
-    if (status) { status.textContent = business.verificationStatus; status.className = `phase-status phase-status-${business.verificationStatus}`; }
-    const verificationMessage = document.querySelector('[data-phase-success]');
-    if (form && ['verified', 'pending'].includes(business.verificationStatus)) {
-      form.hidden = true;
-      if (verificationMessage) verificationMessage.textContent = business.verificationStatus === 'verified'
-        ? 'This company is verified. No further action is needed.'
-        : 'Your verification request is already under review. We will update this status once checks are complete.';
-    } else if (form && business.verificationStatus === 'rejected') {
-      const submit = form.querySelector('[type="submit"]');
-      if (submit) submit.textContent = 'Resubmit for verification';
-    }
-    const products = document.querySelector('[data-profile-products]');
-    if (products) products.innerHTML = (business.products || []).map(renderProductRow).join('') || '<div class="phase-empty">No products listed yet.</div>';
-    if (docsPanel) {
-      bindDocUploadAndDelete(docsPanel, 'company', businessId, business.name || 'Member', loadCompanyDocs);
-      await loadCompanyDocs();
-    }
-  } catch (error) { setText('[data-phase-error]', error.message); }
+  });
+
+  companySelect?.addEventListener('change', () => {
+    const nextId = companySelect.value;
+    if (!nextId) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set('business', nextId);
+    window.history.replaceState({}, '', url.toString());
+    loadBusinessProfile(nextId);
+  });
 
   saveForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -288,7 +708,10 @@ async function setupProfile() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      setText('[data-phase-success]', data.message || 'Company details saved.');
+      if (data.item) {
+        await loadBusinessProfile(businessId);
+      }
+      setText('[data-phase-success]', data.message || 'Company profile & capabilities saved.');
     } catch (error) {
       setText('[data-phase-error]', error.message);
     }
@@ -303,6 +726,8 @@ async function setupProfile() {
       setText('[data-phase-success]', data.message);
     } catch (error) { setText('[data-phase-error]', error.message); }
   });
+
+  await loadBusinessProfile(businessId);
 }
 
 async function setupOpportunities() {
@@ -559,7 +984,7 @@ async function setupAdmin() {
           const commercialTerms = `${Number(request.qty).toLocaleString()} MT · ${escapePhaseHtml(request.locationLabel || '')} · ${escapePhaseHtml(request.incoterm || 'Terms pending')} · ${escapePhaseHtml(request.currency || 'USD')} ${Number(request.targetPrice || 0).toLocaleString()} / MT`;
           let action = '';
           if (request.status === 'under_review') {
-            action = `<form class="phase-rfq-review-form" data-rfq-review="${escapePhaseHtml(request.id)}"><label>Free price benchmark (optional)<div class="phase-benchmark-inputs"><input name="priceBenchmark" type="number" min="0.01" step="0.01" placeholder="Price / MT"><select name="benchmarkCurrency" aria-label="Benchmark currency"><option value="${escapePhaseHtml(request.currency || 'USD')}">${escapePhaseHtml(request.currency || 'USD')}</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="AED">AED</option><option value="NGN">NGN</option></select></div></label><label>Benchmark source<input name="benchmarkSource" value="${escapePhaseHtml(request.priceBenchmark?.source || 'Public data')}" placeholder="Public data source"></label><label>Review note<textarea name="note" placeholder="Why is this request ready, or what must the buyer clarify?"></textarea></label><div class="phase-queue-actions"><button class="phase-button phase-button-primary" type="submit" name="decision" value="approve">Approve for matching</button><button class="phase-button phase-button-muted" type="submit" name="decision" value="reject">Return to buyer</button></div></form>`;
+            action = `<form class="phase-rfq-review-form" data-rfq-review="${escapePhaseHtml(request.id)}"><label>Free price benchmark (optional)<div class="phase-benchmark-inputs"><input name="priceBenchmark" type="number" min="0.01" step="0.01" placeholder="Price / MT"><select name="benchmarkCurrency" aria-label="Benchmark currency"><option value="${escapePhaseHtml(request.currency || 'USD')}">${escapePhaseHtml(request.currency || 'USD')}</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="AED">AED</option><option value="NGN">NGN</option><option value="CNY">CNY</option></select></div></label><label>Benchmark source<input name="benchmarkSource" value="${escapePhaseHtml(request.priceBenchmark?.source || 'Public data')}" placeholder="Public data source"></label><label>Review note<textarea name="note" placeholder="Why is this request ready, or what must the buyer clarify?"></textarea></label><div class="phase-queue-actions"><button class="phase-button phase-button-primary" type="submit" name="decision" value="approve">Approve for matching</button><button class="phase-button phase-button-muted" type="submit" name="decision" value="reject">Return to buyer</button></div></form>`;
           } else if (request.status === 'awaiting_match') {
             action = `<form class="phase-rfq-match-form" data-rfq-match="${escapePhaseHtml(request.id)}"><fieldset><legend>Select verified exporters (1–5)</legend><div class="phase-match-options">${suppliers.map((supplier) => `<label><input type="checkbox" name="supplierIds" value="${escapePhaseHtml(supplier.id)}"><span><strong>${escapePhaseHtml(supplier.name)}</strong><small>${escapePhaseHtml(supplier.country)} · ${escapePhaseHtml((supplier.categories || []).join(', '))}</small></span></label>`).join('')}</div></fieldset><label>Reason for selection<textarea name="reason" required placeholder="Record capacity, product fit, route, or verification evidence"></textarea></label><button class="phase-button phase-button-primary" type="submit">Match and publish request</button></form>`;
           } else {
@@ -957,10 +1382,19 @@ function setupProductListing() {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     const formData = new FormData(form);
+    const keepExporter = form.elements.exporter?.value || '';
+    const keepCountry = form.elements.country?.value || '';
+    const keepId = form.elements.exporterBusinessId?.value || '';
     try {
       const data = await getJson('/api/marketplace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(formData.entries())) });
-      setText('[data-phase-success]', `${data.item.name} is now listed in the marketplace.`);
       form.reset();
+      if (form.elements.exporterBusinessId) form.elements.exporterBusinessId.value = keepId;
+      if (form.elements.exporter) form.elements.exporter.value = keepExporter;
+      if (form.elements.country) form.elements.country.value = keepCountry;
+      if (typeof window.reloadActiveBusinessProfile === 'function') {
+        await window.reloadActiveBusinessProfile();
+      }
+      setText('[data-phase-success]', `${data.item.name} is now listed in the marketplace.`);
     } catch (error) { setText('[data-phase-error]', error.message); }
   });
 }

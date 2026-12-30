@@ -11,14 +11,14 @@
       items: [
         { href: 'index.html#tariff', label: 'Tariff calculator', hint: 'Landed cost & duty estimator' },
         { href: 'sourcing-hub.html', label: 'Market research', hint: 'Corridor demand & briefs' },
-        { href: 'dashboard.html', label: 'Trade scorecard', hint: 'Active trades & KPIs' },
+        { href: 'dashboard.html', label: 'Buyer & exporter desk', hint: 'Role workspace & scorecard' },
       ],
     },
     {
       label: 'Company & operations',
       items: [
         { href: 'onboarding.html', label: 'Register company', hint: 'Buyer or exporter setup' },
-        { href: 'profile.html', label: 'Business profile', hint: 'Credentials & documents' },
+        { href: 'profile.html', label: 'Company profile', hint: 'Buyer & exporter verification' },
         { href: 'admin.html', label: 'Operations console', hint: 'Verification & matching' },
       ],
     },

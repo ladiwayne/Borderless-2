@@ -632,10 +632,10 @@
             </select>
           </div>
           <div class="modal-field">
-            <label for="alertTargetPrice">Target price (USD / MT)</label>
+            <label for="alertTargetPrice" id="alertTargetPriceLabel">Target price (USD / MT)</label>
             <div class="modal-input-group">
-              <span class="input-prefix">$</span>
-              <input type="number" id="alertTargetPrice" class="modal-input" required min="10" step="5" />
+              <span class="input-prefix" id="alertCurrencyPrefix">$</span>
+              <input type="number" id="alertTargetPrice" class="modal-input" required min="0.01" step="any" />
               <span class="input-suffix">/ MT</span>
             </div>
             <div class="modal-quick-presets">
