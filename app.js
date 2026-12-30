@@ -1043,9 +1043,7 @@ function renderMarketplaceCard(item) {
           <button type="button" class="price-alert-toggle-btn ${isAlertActive ? 'active' : ''}" data-commodity-id="${escapeHtml(item.id || item.name)}" data-commodity-name="${escapeHtml(item.name || '')}" data-commodity-price="${Number(item.price || 0)}" title="Configure price alert">
             <span class="alert-btn-text">${alertLabel}</span>
           </button>
-          <button type="button" class="copilot-consult-btn" data-copilot-context='{"commodity":"${escapeHtml(item.name || '')}","price":${Number(item.price || 0)},"origin":"${escapeHtml(item.country || '')}"}' title="Ask Trade Copilot about pricing and specs">
-            Ask Copilot
-          </button>
+          <a href="rfqs.html?product=${encodeURIComponent(item.name || '')}#request" class="marketplace-quote-link">Request lot →</a>
         </div>
       </div>
     </article>
@@ -1081,9 +1079,7 @@ function renderRfqCard(item, suppliers = state.suppliers) {
       ${quoteForm}
       ${item.role === 'buyer' ? renderQaThread(item, 'buyer', 'Buyer') : ''}
       <div class="card-footer-actions">
-        <button type="button" class="copilot-consult-btn" data-copilot-context='{"rfq":"${escapeHtml(item.title || '')}","qty":"${Number(item.qty || 0)} MT"}' title="Ask Trade Copilot for negotiation strategy">
-          Negotiation strategy
-        </button>
+        <a href="dashboard.html?rfq=${encodeURIComponent(item.id || '')}" class="marketplace-quote-link">Open trade →</a>
         <a class="rfq-wa-link" href="${waUrl}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       </div>
     </article>
@@ -2167,9 +2163,62 @@ function getTariffSchedule(commodityKey, origin, destKey) {
   return { commodity, dest, dutyRate, mfnRate, scheme };
 }
 
+const TRADE_CURRENCY_KEY = 'borderless_trade_currency_v1';
+const TRADE_CURRENCIES = {
+  NGN: { code: 'NGN', symbol: '₦', rate: 1550, totalDecimals: 0, unitDecimals: 0, step: 5000, inputDecimals: 0, fxLabel: 'Indicative FX: 1 USD = ₦1,550' },
+  USD: { code: 'USD', symbol: '$', rate: 1, totalDecimals: 0, unitDecimals: 2, step: 5, inputDecimals: 2, fxLabel: 'Base currency: USD · Switch to convert NGN, EUR, AED, or CNY' },
+  EUR: { code: 'EUR', symbol: '€', rate: 0.92, totalDecimals: 0, unitDecimals: 2, step: 5, inputDecimals: 2, fxLabel: 'Indicative FX: 1 USD = €0.92' },
+  AED: { code: 'AED', symbol: 'AED ', rate: 3.6725, totalDecimals: 0, unitDecimals: 2, step: 20, inputDecimals: 2, fxLabel: 'Indicative FX: 1 USD = AED 3.67' },
+  CNY: { code: 'CNY', symbol: '¥', rate: 7.25, totalDecimals: 0, unitDecimals: 2, step: 25, inputDecimals: 2, fxLabel: 'Indicative FX: 1 USD = ¥7.25' },
+};
+
+function getInitialTradeCurrency() {
+  try {
+    const saved = localStorage.getItem(TRADE_CURRENCY_KEY);
+    if (saved && TRADE_CURRENCIES[saved]) return saved;
+  } catch {}
+  return 'USD';
+}
+
+function formatTradeCurrency(amount, currencyCode = 'USD', decimals = 0) {
+  const curr = TRADE_CURRENCIES[currencyCode] || TRADE_CURRENCIES.USD;
+  const num = Number(amount || 0);
+  const formatted = num.toLocaleString(undefined, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return `${curr.symbol}${formatted}`;
+}
+
+function formatInputMoney(usdAmount, currencyCode) {
+  const curr = TRADE_CURRENCIES[currencyCode] || TRADE_CURRENCIES.USD;
+  const converted = Number(usdAmount || 0) * curr.rate;
+  if (curr.inputDecimals === 0) {
+    return String(Math.round(converted));
+  }
+  const rounded = Math.round(converted * 100) / 100;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+}
+
+function renderBenchmarkCurrency(currencyCode) {
+  const curr = TRADE_CURRENCIES[currencyCode] || TRADE_CURRENCIES.USD;
+  const header = document.getElementById('benchmarkCurrencyHeader');
+  if (header) header.textContent = `${curr.code} / MT`;
+
+  const fxNote = document.getElementById('benchmarkFxNote');
+  if (fxNote) fxNote.textContent = curr.fxLabel;
+
+  document.querySelectorAll('.home-market-item b[data-benchmark-usd]').forEach((priceEl) => {
+    const baseUsd = Number(priceEl.getAttribute('data-benchmark-usd') || 0);
+    const converted = baseUsd * curr.rate;
+    const decimals = curr.code === 'NGN' ? 0 : 0;
+    priceEl.innerHTML = `${escapeHtml(formatTradeCurrency(converted, curr.code, decimals))} <small>/ MT</small>`;
+  });
+}
+
 function initTariffCalculator() {
   const form = document.getElementById('tariffCalculatorForm');
-  if (!form) return;
+  let activeCurrency = getInitialTradeCurrency();
 
   const els = {
     commodity: document.getElementById('tariffCommodity'),
@@ -2183,6 +2232,10 @@ function initTariffCalculator() {
     vatRate: document.getElementById('tariffVatRate'),
     dutySource: document.getElementById('tariffDutySource'),
     resetBtn: document.getElementById('tariffResetBtn'),
+    priceCurrLabel: document.getElementById('tariffPriceCurrLabel'),
+    freightCurrLabel: document.getElementById('tariffFreightCurrLabel'),
+    totalCurrLabel: document.getElementById('tariffTotalCurrLabel'),
+    fxNote: document.getElementById('tariffFxNote'),
     hsBadge: document.getElementById('tariffHsBadge'),
     agreement: document.getElementById('tariffAgreementLabel'),
     total: document.getElementById('tariffTotalLanded'),
@@ -2200,24 +2253,58 @@ function initTariffCalculator() {
   };
 
   let dutyOverridden = false;
-  const fmtUsd = (val, decimals = 0) => `$${Number(val || 0).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+  let baseFobPerMtUsd = 740;
+  let baseFreightPerMtUsd = 95;
+
+  const syncCurrencyButtons = (code) => {
+    document.querySelectorAll('[data-currency-switcher] .currency-btn').forEach((btn) => {
+      const btnCode = btn.getAttribute('data-currency') || 'USD';
+      const isActive = btnCode === code;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+  };
+
+  const applyCurrencyToInputs = () => {
+    if (!form) return;
+    const curr = TRADE_CURRENCIES[activeCurrency] || TRADE_CURRENCIES.USD;
+    if (els.priceCurrLabel) els.priceCurrLabel.textContent = curr.code;
+    if (els.freightCurrLabel) els.freightCurrLabel.textContent = curr.code;
+    if (els.totalCurrLabel) els.totalCurrLabel.textContent = curr.code;
+    if (els.fxNote) els.fxNote.textContent = curr.fxLabel;
+    if (els.price) {
+      els.price.step = String(curr.step);
+      els.price.value = formatInputMoney(baseFobPerMtUsd, curr.code);
+    }
+    if (els.freight) {
+      els.freight.step = String(curr.step);
+      els.freight.value = formatInputMoney(baseFreightPerMtUsd, curr.code);
+    }
+  };
 
   const syncCorridorDefaults = (resetPrice = false) => {
+    if (!form) return;
     const schedule = getTariffSchedule(els.commodity.value, els.origin.value, els.destination.value);
     if (resetPrice) {
       els.origin.value = schedule.commodity.defaultOrigin;
-      els.price.value = String(schedule.commodity.defaultPrice);
+      baseFobPerMtUsd = Number(schedule.commodity.defaultPrice || 0);
       els.volume.value = String(schedule.commodity.defaultVolume);
     }
     const refreshed = getTariffSchedule(els.commodity.value, els.origin.value, els.destination.value);
-    els.freight.value = String(refreshed.dest.freight);
+    baseFreightPerMtUsd = Number(refreshed.dest.freight || 0);
     els.vatRate.value = String(refreshed.dest.vat);
     els.dutyRate.value = String(refreshed.dutyRate);
     dutyOverridden = false;
     if (els.dutySource) els.dutySource.textContent = 'Indicative';
+    applyCurrencyToInputs();
   };
 
   const calculate = () => {
+    if (!form) return;
+    const curr = TRADE_CURRENCIES[activeCurrency] || TRADE_CURRENCIES.USD;
+    const fmtTotal = (val) => formatTradeCurrency(val, curr.code, curr.totalDecimals);
+    const fmtUnit = (val) => formatTradeCurrency(val, curr.code, curr.unitDecimals);
+
     const volume = Math.max(0.01, Number(els.volume.value) || 0);
     const unitPrice = Math.max(0, Number(els.price.value) || 0);
     const freightPerMt = Math.max(0, Number(els.freight.value) || 0);
@@ -2239,20 +2326,20 @@ function initTariffCalculator() {
 
     if (els.hsBadge) els.hsBadge.textContent = `HS ${schedule.commodity.hs} · ${els.origin.value} → ${schedule.dest.label}`;
     if (els.agreement) els.agreement.textContent = dutyOverridden ? 'Custom duty override active' : schedule.scheme;
-    if (els.total) els.total.textContent = fmtUsd(total, 0);
-    if (els.perMt) els.perMt.textContent = `${fmtUsd(perMt, 2)} / MT landed`;
-    if (els.outFob) els.outFob.textContent = fmtUsd(fob, 0);
-    if (els.outFreight) els.outFreight.textContent = fmtUsd(freight, 0);
-    if (els.outInsurance) els.outInsurance.textContent = fmtUsd(insurance, 0);
-    if (els.outCif) els.outCif.textContent = fmtUsd(cif, 0);
+    if (els.total) els.total.textContent = fmtTotal(total);
+    if (els.perMt) els.perMt.textContent = `${fmtUnit(perMt)} / MT landed`;
+    if (els.outFob) els.outFob.textContent = fmtTotal(fob);
+    if (els.outFreight) els.outFreight.textContent = fmtTotal(freight);
+    if (els.outInsurance) els.outInsurance.textContent = fmtTotal(insurance);
+    if (els.outCif) els.outCif.textContent = fmtTotal(cif);
     if (els.outDutyPct) els.outDutyPct.textContent = `${dutyPct.toFixed(dutyPct % 1 === 0 ? 0 : 1)}%`;
-    if (els.outDuty) els.outDuty.textContent = fmtUsd(duty, 0);
+    if (els.outDuty) els.outDuty.textContent = fmtTotal(duty);
     if (els.outVatPct) els.outVatPct.textContent = `${vatPct.toFixed(vatPct % 1 === 0 ? 0 : 1)}%`;
-    if (els.outVat) els.outVat.textContent = fmtUsd(vat, 0);
+    if (els.outVat) els.outVat.textContent = fmtTotal(vat);
 
     if (els.savings) {
       if (dutySaved > 1) {
-        els.savings.innerHTML = `<strong>Estimated duty savings: ${fmtUsd(dutySaved, 0)}</strong> compared to standard MFN tariff (${schedule.mfnRate}%). Confirm certificate of origin requirements before dispatch.`;
+        els.savings.innerHTML = `<strong>Estimated duty savings: ${escapeHtml(fmtTotal(dutySaved))}</strong> compared to standard MFN tariff (${schedule.mfnRate}%). Confirm certificate of origin requirements before dispatch.`;
         els.savings.classList.add('has-savings');
       } else if (dutyPct === 0) {
         els.savings.innerHTML = `<strong>Zero-duty corridor estimate.</strong> Confirm phytosanitary clearance, lab certificates, and port handling fees with your broker.`;
@@ -2269,45 +2356,86 @@ function initTariffCalculator() {
         origin: els.origin.value,
         destination: schedule.dest.label,
         qty: String(Math.round(volume)),
-        targetPrice: String(unitPrice),
+        targetPrice: String(Math.round(unitPrice)),
+        currency: curr.code,
         incoterm: 'FOB',
       });
       els.cta.href = `rfqs.html?${qs.toString()}#request`;
     }
   };
 
-  els.commodity.addEventListener('change', () => {
-    syncCorridorDefaults(true);
-    calculate();
-  });
-
-  [els.origin, els.destination].forEach((select) => {
-    select.addEventListener('change', () => {
-      syncCorridorDefaults(false);
+  const setCurrency = (nextCode) => {
+    if (!TRADE_CURRENCIES[nextCode]) return;
+    activeCurrency = nextCode;
+    try {
+      localStorage.setItem(TRADE_CURRENCY_KEY, nextCode);
+    } catch {}
+    syncCurrencyButtons(nextCode);
+    renderBenchmarkCurrency(nextCode);
+    if (form) {
+      applyCurrencyToInputs();
       calculate();
+    }
+  };
+
+  document.querySelectorAll('[data-currency-switcher]').forEach((switcher) => {
+    switcher.addEventListener('click', (event) => {
+      const btn = event.target instanceof Element ? event.target.closest('[data-currency]') : null;
+      if (!btn) return;
+      const code = btn.getAttribute('data-currency');
+      if (code) setCurrency(code);
     });
   });
 
-  els.dutyRate.addEventListener('input', () => {
-    dutyOverridden = true;
-    if (els.dutySource) els.dutySource.textContent = 'Custom';
-    calculate();
-  });
+  if (form) {
+    els.commodity.addEventListener('change', () => {
+      syncCorridorDefaults(true);
+      calculate();
+    });
 
-  [els.volume, els.price, els.freight, els.insurance, els.vatRate].forEach((input) => {
-    input.addEventListener('input', calculate);
-  });
+    [els.origin, els.destination].forEach((select) => {
+      select.addEventListener('change', () => {
+        syncCorridorDefaults(false);
+        calculate();
+      });
+    });
 
-  els.resetBtn?.addEventListener('click', () => {
-    els.commodity.value = 'sesame';
-    els.destination.value = 'uae';
-    els.insurance.value = '0.35';
+    els.dutyRate.addEventListener('input', () => {
+      dutyOverridden = true;
+      if (els.dutySource) els.dutySource.textContent = 'Custom';
+      calculate();
+    });
+
+    els.price?.addEventListener('input', () => {
+      const curr = TRADE_CURRENCIES[activeCurrency] || TRADE_CURRENCIES.USD;
+      baseFobPerMtUsd = Math.max(0, Number(els.price.value) || 0) / curr.rate;
+      calculate();
+    });
+
+    els.freight?.addEventListener('input', () => {
+      const curr = TRADE_CURRENCIES[activeCurrency] || TRADE_CURRENCIES.USD;
+      baseFreightPerMtUsd = Math.max(0, Number(els.freight.value) || 0) / curr.rate;
+      calculate();
+    });
+
+    [els.volume, els.insurance, els.vatRate].forEach((input) => {
+      input.addEventListener('input', calculate);
+    });
+
+    els.resetBtn?.addEventListener('click', () => {
+      els.commodity.value = 'sesame';
+      els.destination.value = 'uae';
+      els.insurance.value = '0.35';
+      syncCorridorDefaults(true);
+      calculate();
+    });
+
     syncCorridorDefaults(true);
-    calculate();
-  });
+  }
 
-  syncCorridorDefaults(true);
-  calculate();
+  syncCurrencyButtons(activeCurrency);
+  renderBenchmarkCurrency(activeCurrency);
+  if (form) calculate();
 }
 
 

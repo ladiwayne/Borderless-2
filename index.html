@@ -47,7 +47,7 @@
       <section class="cookbook-hero" id="platform">
         <div class="cookbook-hero-inner">
           <h1>Verified African supply, matched to real demand.</h1>
-          <p class="cookbook-hero-lead">Post a structured buyer request, compare vetted exporter quotes, and track inspection, freight, and settlement in one shared record.</p>
+          <p class="cookbook-hero-lead">Post a request, compare vetted exporter quotes, and track inspection through settlement.</p>
           <form class="home-search" data-home-request-shortcut role="search">
             <label class="visually-hidden" for="homeProductSearch">Commodity to source</label>
             <span class="home-search-icon" aria-hidden="true">
@@ -79,25 +79,13 @@
         </div>
       </section>
 
-      <div class="cookbook-tabs-bar">
-        <nav class="home-discovery-tabs" aria-label="Explore sections">
-          <a class="active" href="#workflows">Overview</a>
-          <a href="#supply">Verified supply</a>
-          <a href="#market">Price benchmarks</a>
-          <a href="#tariff">Tariff calculator</a>
-          <a href="#people">People behind supply</a>
-          <a href="#journey">How a trade moves</a>
-          <a href="rfqs.html">Open requests</a>
-        </nav>
-      </div>
-
       <section class="cookbook-section" id="workflows">
         <div class="cookbook-section-head">
           <div>
             <h2>Start from your side of the trade</h2>
-            <p>Connecting international buyers, African exporters, and independent inspection and logistics teams.</p>
+            <p>One shared flow for buyers, African exporters, and inspection partners.</p>
           </div>
-          <a href="dashboard.html" class="cookbook-section-link">View trade scorecard →</a>
+          <a href="dashboard.html" class="cookbook-section-link">Trade scorecard →</a>
         </div>
         <div class="cookbook-featured-grid">
           <a href="rfqs.html#request" id="buyers" class="cookbook-card">
@@ -107,7 +95,7 @@
             <div class="cookbook-card-body">
               <span class="cookbook-card-meta">For buyers · Step 1</span>
               <h3>Post a purchase requirement</h3>
-              <p>Share commodity, grade, volume, destination port, Incoterm, and target price. Our team reviews the brief and matches 3 to 5 vetted exporters.</p>
+              <p>Specify grade, volume, destination port, and target price to receive 3 to 5 vetted exporter quotes.</p>
               <span class="cookbook-card-action">Create buyer request →</span>
             </div>
           </a>
@@ -119,7 +107,7 @@
             <div class="cookbook-card-body">
               <span class="cookbook-card-meta">For exporters · Step 2</span>
               <h3>Verify your export company</h3>
-              <p>Submit company registration, export credentials, warehouse details, and trade references to qualify for matched buyer requests.</p>
+              <p>Submit registration, export credentials, and warehouse capacity to qualify for matched buyer demand.</p>
               <span class="cookbook-card-action">Register as exporter →</span>
             </div>
           </a>
@@ -131,7 +119,7 @@
             <div class="cookbook-card-body">
               <span class="cookbook-card-meta">Shared tracker · Step 3</span>
               <h3>Track quality and shipment</h3>
-              <p>Follow all eight milestones from quote acceptance through pre-shipment lab inspection, freight booking, and licensed partner settlement.</p>
+              <p>Follow every milestone from quote acceptance and lab inspection through freight dispatch and settlement.</p>
               <span class="cookbook-card-action">Open trade tracker →</span>
             </div>
           </a>
@@ -142,7 +130,7 @@
         <div class="cookbook-section-head">
           <div>
             <h2>Verified supply and price alerts</h2>
-            <p>Browse current listings, set target price alerts, or ask Trade Copilot about specifications and negotiation terms.</p>
+            <p>Filter verified exporter lots by origin or specification grade, or set a target price alert.</p>
           </div>
           <a href="profile.html" class="cookbook-section-link">Publish a listing →</a>
         </div>
@@ -191,16 +179,23 @@
               <h2>Reference price benchmarks</h2>
               <p>Corridor pricing paired with instant threshold alerts.</p>
             </div>
+            <div class="currency-switcher" data-currency-switcher="benchmarks" role="group" aria-label="Select benchmark display currency">
+              <button type="button" class="currency-btn" data-currency="NGN" aria-pressed="false">NGN</button>
+              <button type="button" class="currency-btn active" data-currency="USD" aria-pressed="true">USD</button>
+              <button type="button" class="currency-btn" data-currency="EUR" aria-pressed="false">EUR</button>
+              <button type="button" class="currency-btn" data-currency="AED" aria-pressed="false">AED</button>
+              <button type="button" class="currency-btn" data-currency="CNY" aria-pressed="false">CNY</button>
+            </div>
           </div>
           <div class="home-market-board">
             <div class="home-board-head">
               <span>Corridor benchmark</span>
-              <span>USD / MT</span>
+              <span id="benchmarkCurrencyHeader">USD / MT</span>
             </div>
             <div class="home-market-item">
               <span class="home-market-thumb"><img src="assets/sesame.jpg" alt="White sesame seeds" referrerPolicy="no-referrer" /></span>
               <div><strong>White sesame · Nigeria → UAE</strong><small>99.5% purity · 50 kg export bags</small></div>
-              <b>$740 <small>/ MT</small></b>
+              <b data-benchmark-usd="740">$740 <small>/ MT</small></b>
               <button type="button" class="price-alert-toggle-btn" data-commodity-id="p2" data-commodity-name="White Sesame" data-commodity-price="740" title="Configure price alert">
                 <span class="alert-btn-text">Set alert</span>
               </button>
@@ -208,7 +203,7 @@
             <div class="home-market-item">
               <span class="home-market-thumb"><img src="assets/avocado.jpg" alt="Hass avocado export crates" referrerPolicy="no-referrer" /></span>
               <div><strong>Hass avocado · Tanzania → EU</strong><small>Danson Tanzania · Grade A</small></div>
-              <b>$1,250 <small>/ MT</small></b>
+              <b data-benchmark-usd="1250">$1,250 <small>/ MT</small></b>
               <button type="button" class="price-alert-toggle-btn" data-commodity-id="p1" data-commodity-name="Hass Avocado" data-commodity-price="1250" title="Configure price alert">
                 <span class="alert-btn-text">Set alert</span>
               </button>
@@ -216,11 +211,12 @@
             <div class="home-market-item">
               <span class="home-market-thumb"><img src="assets/maize.jpg" alt="Yellow maize kernels" referrerPolicy="no-referrer" /></span>
               <div><strong>Yellow maize · Rift Valley</strong><small>Feed grade · CFR Mombasa</small></div>
-              <b>$560 <small>/ MT</small></b>
+              <b data-benchmark-usd="560">$560 <small>/ MT</small></b>
               <button type="button" class="price-alert-toggle-btn" data-commodity-id="p6" data-commodity-name="Yellow Maize" data-commodity-price="560" title="Configure price alert">
                 <span class="alert-btn-text">Set alert</span>
               </button>
             </div>
+            <div class="benchmark-fx-note" id="benchmarkFxNote">Base currency: USD · Switch to convert NGN, EUR, AED, or CNY</div>
             <a href="rfqs.html" class="home-board-footer">View open buyer requests <span>→</span></a>
           </div>
           <p class="cookbook-settlement-note"><strong>How settlement works:</strong> Borderless coordinates company verification, inspection booking, and partner freight quotes. Licensed payment partners handle all client funds; Borderless never holds balances.</p>
@@ -254,7 +250,16 @@
             <h2>Tariff &amp; landed cost calculator</h2>
             <p>Estimate CIF value, indicative import duties under key trade agreements, VAT, and total landed cost per metric ton.</p>
           </div>
-          <button type="button" class="tariff-reset-btn" id="tariffResetBtn">Reset defaults</button>
+          <div class="tariff-head-controls">
+            <div class="currency-switcher" data-currency-switcher="tariff" role="group" aria-label="Select tariff calculator currency">
+              <button type="button" class="currency-btn" data-currency="NGN" aria-pressed="false">NGN</button>
+              <button type="button" class="currency-btn active" data-currency="USD" aria-pressed="true">USD</button>
+              <button type="button" class="currency-btn" data-currency="EUR" aria-pressed="false">EUR</button>
+              <button type="button" class="currency-btn" data-currency="AED" aria-pressed="false">AED</button>
+              <button type="button" class="currency-btn" data-currency="CNY" aria-pressed="false">CNY</button>
+            </div>
+            <button type="button" class="tariff-reset-btn" id="tariffResetBtn">Reset defaults</button>
+          </div>
         </div>
 
         <div class="tariff-layout">
@@ -307,12 +312,12 @@
               </label>
 
               <label>
-                <span>FOB price (USD / MT)</span>
-                <input id="tariffPrice" type="number" min="10" step="5" value="740" />
+                <span>FOB price (<span id="tariffPriceCurrLabel">USD</span> / MT)</span>
+                <input id="tariffPrice" type="number" min="1" step="5" value="740" />
               </label>
 
               <label>
-                <span>Freight est. (USD / MT)</span>
+                <span>Freight est. (<span id="tariffFreightCurrLabel">USD</span> / MT)</span>
                 <input id="tariffFreight" type="number" min="0" step="5" value="95" />
               </label>
 
@@ -341,9 +346,10 @@
             </div>
 
             <div class="tariff-total-block">
-              <span class="tariff-total-caption">Estimated total landed cost</span>
+              <span class="tariff-total-caption">Estimated total landed cost (<span id="tariffTotalCurrLabel">USD</span>)</span>
               <strong class="tariff-total-amount" id="tariffTotalLanded">$35,193</strong>
               <span class="tariff-unit-landed" id="tariffLandedPerMt">$879.83 / MT landed</span>
+              <span class="tariff-fx-note" id="tariffFxNote">Base currency: USD · Indicative FX reference</span>
             </div>
 
             <dl class="tariff-breakdown">
@@ -368,7 +374,7 @@
         <div class="cookbook-section-head">
           <div>
             <h2>People behind every shipment</h2>
-            <p>Long-term trade is built with real growers, warehouse managers, cooperative leaders, and commercial teams on both sides of the port.</p>
+            <p>Traceable lots built with origin growers, cooperatives, and field inspectors.</p>
           </div>
           <a href="companies.html" class="cookbook-section-link">Meet verified companies →</a>
         </div>
@@ -380,7 +386,7 @@
             <div class="cookbook-people-body">
               <span class="cookbook-card-meta">Farmgate &amp; harvest quality</span>
               <h3>Direct relationships with grower groups</h3>
-              <p>Cleaning, drying, and grading begin at origin farms. Verified exporters trace lots back to smallholder cooperatives so moisture and purity specs hold up at lab inspection.</p>
+              <p>Verified exporters trace cleaning and drying back to smallholder cooperatives so purity specs hold up at lab inspection.</p>
             </div>
           </article>
 
@@ -391,7 +397,7 @@
             <div class="cookbook-people-body">
               <span class="cookbook-card-meta">Aggregation &amp; field verification</span>
               <h3>Cooperative leads and quality inspectors</h3>
-              <p>Local field coordinators verify export-ready volumes, packhouse hygiene, and grading documentation alongside independent inspectors before containers are sealed for dispatch.</p>
+              <p>Field coordinators verify export-ready volumes and grading records alongside independent inspectors before dispatch.</p>
             </div>
           </article>
         </div>
@@ -551,7 +557,6 @@
             <strong>Marketplace</strong>
             <a href="index.html#supply">Supply catalog</a>
             <a href="rfqs.html">Buyer requests</a>
-            <a href="rfqs.html#request">Post a request</a>
             <a href="opportunities.html">Trade tracker</a>
           </div>
           <div>
@@ -559,15 +564,12 @@
             <a href="companies.html">Verified companies</a>
             <a href="explore.html">Explore feed</a>
             <a href="sourcing-hub.html">Market research</a>
-            <a href="onboarding.html">Register company</a>
-            <a href="profile.html">Business profile</a>
           </div>
           <div>
             <strong>Workspace</strong>
             <a href="dashboard.html">Trade scorecard</a>
-            <a href="admin.html">Operations</a>
             <a href="index.html#tariff">Tariff calculator</a>
-            <a href="account.html">Account</a>
+            <a href="account.html">Account &amp; Ops</a>
           </div>
         </div>
         <small>© 2026 Borderless. Transparent cross-border African commodity trade.</small>

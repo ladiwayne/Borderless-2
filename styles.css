@@ -7597,7 +7597,18 @@ h1, h2, h3 {
 /* ---------- Responsive Rules ---------- */
 @media (max-width: 960px) {
   .hubx-nav-links,
-  .hubx-nav-actions {
+  .hubx-nav-actions:not(.has-mobile-bell) {
+    display: none !important;
+  }
+
+  .hubx-nav-actions.has-mobile-bell {
+    display: inline-flex !important;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .hubx-nav-actions.has-mobile-bell .hubx-link,
+  .hubx-nav-actions.has-mobile-bell .hubx-cta {
     display: none !important;
   }
 
@@ -7606,6 +7617,15 @@ h1, h2, h3 {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
+    order: 3;
+  }
+
+  .hubx-nav-actions.has-mobile-bell {
+    order: 2;
+  }
+
+  .hubx-nav-inner:has(.hubx-nav-actions.has-mobile-bell) .hubx-mobile-toggle {
+    margin-left: 8px;
   }
 
   .cookbook-featured-grid,
@@ -7801,7 +7821,65 @@ select option {
   color: var(--desk-gold);
 }
 
-/* ---------- Interactive Tariff & Landed Cost Calculator ---------- */
+/* ---------- Currency Switcher & Interactive Tariff Calculator ---------- */
+.currency-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--desk-line-strong);
+  border-radius: 7px;
+  background: var(--desk-paper);
+  flex-shrink: 0;
+}
+
+.currency-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 10px;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--desk-muted);
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.currency-btn:hover {
+  background: var(--desk-mint);
+  color: var(--desk-green);
+}
+
+.currency-btn.active {
+  background: var(--desk-green);
+  color: #ffffff;
+}
+
+.benchmark-fx-note {
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--desk-line);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--desk-muted);
+}
+
+.tariff-head-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tariff-fx-note {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--desk-muted);
+}
+
 .tariff-reset-btn {
   padding: 7px 14px;
   border: 1px solid var(--desk-line-strong);
@@ -10598,15 +10676,210 @@ select option {
   }
 }
 
-/* ============================================================
-   Refined Landing Hero — Clean, Focused, Royal-Purple Accent
-   ============================================================ */
+/* Desktop Workspace Dropdown Menu */
+.hubx-nav-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.hubx-nav-dropdown-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px !important;
+  border: 0 !important;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--desk-muted) !important;
+  font-family: var(--font-body);
+  font-size: 0.84rem !important;
+  font-weight: 500 !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.hubx-nav-dropdown-btn:hover {
+  background: var(--desk-subtle) !important;
+  color: var(--desk-ink) !important;
+}
+
+.hubx-nav-dropdown-btn.active,
+.hubx-nav-dropdown-btn[aria-expanded="true"] {
+  background: var(--desk-mint) !important;
+  color: var(--desk-green-dark) !important;
+  font-weight: 600 !important;
+}
+
+.hubx-nav-dropdown-btn svg {
+  transition: transform 0.15s ease;
+}
+
+.hubx-nav-dropdown-btn[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.hubx-nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 160;
+  min-width: 260px;
+  padding: 8px;
+  background: var(--desk-surface);
+  border: 1px solid var(--desk-line-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(30, 18, 51, 0.12);
+}
+
+.hubx-nav-dropdown-menu[hidden] {
+  display: none !important;
+}
+
+.hubx-dropdown-group-label {
+  display: block;
+  padding: 6px 10px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--desk-muted);
+}
+
+.hubx-dropdown-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--desk-line);
+}
+
+.hubx-dropdown-item {
+  display: flex !important;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px !important;
+  border-radius: 7px !important;
+  text-decoration: none;
+  background: transparent !important;
+  transition: background-color 0.13s ease;
+}
+
+.hubx-dropdown-item strong {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--desk-ink);
+  line-height: 1.25;
+}
+
+.hubx-dropdown-item small {
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--desk-muted);
+  line-height: 1.3;
+}
+
+.hubx-dropdown-item:hover {
+  background: var(--desk-subtle) !important;
+}
+
+.hubx-dropdown-item.active {
+  background: var(--desk-mint) !important;
+}
+
+.hubx-dropdown-item.active strong {
+  color: var(--desk-green-dark);
+}
+
+.hubx-link.is-signed-in {
+  background: var(--desk-mint) !important;
+  border-color: var(--desk-green) !important;
+  color: var(--desk-green-dark) !important;
+  font-weight: 600 !important;
+}
+
+/* Mobile Menu Grouping & Action Strip */
+.hubx-mobile-section-label {
+  display: block;
+  padding: 14px 4px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--desk-muted);
+}
+
+.mobile-menu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px 0 8px;
+}
+
+.mobile-action-primary,
+.mobile-action-secondary {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 12px !important;
+  border-radius: 7px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  text-align: center;
+  border-bottom: 0 !important;
+}
+
+.mobile-action-primary {
+  background: var(--desk-green) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--desk-green) !important;
+}
+
+.mobile-action-secondary {
+  background: var(--desk-subtle) !important;
+  color: var(--desk-ink) !important;
+  border: 1px solid var(--desk-line-strong) !important;
+}
+
+/* Marketplace card Quote action link */
+.marketplace-quote-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: var(--desk-mint);
+  border: 1px solid var(--desk-line);
+  color: var(--desk-green-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.marketplace-quote-link:hover {
+  background: var(--desk-green);
+  border-color: var(--desk-green);
+  color: #ffffff;
+}
+
+/* Tighten Homepage Section Vertical Rhythm */
+.cookbook-section,
+.home-market {
+  padding-top: 38px !important;
+  padding-bottom: 38px !important;
+}
+
+/* Refined Landing Hero */
 .cookbook-hero {
   background:
     linear-gradient(180deg, rgba(28, 12, 54, 0.72) 0%, rgba(46, 16, 101, 0.62) 50%, rgba(28, 12, 54, 0.78) 100%),
     url('/assets/aistudio/pexels-akoonie-36874153_0d2abdba.jpg') center 55% / cover no-repeat;
   border-bottom: 1px solid rgba(76, 29, 149, 0.25);
-  padding: 78px 0 68px;
+  padding: 58px 0 50px;
 }
 
 .cookbook-hero-inner {
@@ -11254,6 +11527,223 @@ select option {
     min-height: 40px;
     display: inline-flex;
     align-items: center;
+  }
+
+  .tariff-head-controls,
+  .home-market-bench-col .cookbook-section-head .currency-switcher {
+    width: 100%;
+  }
+
+  .currency-switcher {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .currency-btn {
+    flex: 1 1 auto;
+    min-height: 38px;
+    padding: 6px 6px;
+    text-align: center;
+  }
+}
+
+/* ============================================================
+   Eight-Step Trade Milestone Tracker — Entrance & Active Pulse
+   ============================================================ */
+@keyframes milestoneStepEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes milestoneActivePulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(76, 29, 149, 0.42);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(76, 29, 149, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(76, 29, 149, 0);
+  }
+}
+
+@keyframes milestoneCardGlow {
+  0%,
+  100% {
+    box-shadow: 0 2px 10px rgba(76, 29, 149, 0.08);
+  }
+  50% {
+    box-shadow: 0 6px 18px rgba(76, 29, 149, 0.16);
+  }
+}
+
+@keyframes tradeStageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tradeStepEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes gateBeaconPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(138, 90, 16, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(138, 90, 16, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(138, 90, 16, 0);
+  }
+}
+
+.phase-stage-step {
+  position: relative;
+  border-radius: 8px;
+  border-width: 1px;
+  border-style: solid;
+  padding: 10px 10px 10px 12px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+  animation: milestoneStepEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.phase-stage-step:nth-child(1) { animation-delay: 0ms; }
+.phase-stage-step:nth-child(2) { animation-delay: 45ms; }
+.phase-stage-step:nth-child(3) { animation-delay: 90ms; }
+.phase-stage-step:nth-child(4) { animation-delay: 135ms; }
+.phase-stage-step:nth-child(5) { animation-delay: 180ms; }
+.phase-stage-step:nth-child(6) { animation-delay: 225ms; }
+.phase-stage-step:nth-child(7) { animation-delay: 270ms; }
+.phase-stage-step:nth-child(8) { animation-delay: 315ms; }
+
+.phase-stage-step:hover {
+  transform: translateY(-2px);
+}
+
+.phase-stage-step.is-complete::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--desk-green);
+  opacity: 0.72;
+}
+
+.phase-stage-step.is-current {
+  border-width: 1.5px !important;
+  animation:
+    milestoneStepEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both,
+    milestoneCardGlow 2.4s ease-in-out 0.45s infinite;
+}
+
+.phase-stage-step.is-current::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--desk-green);
+  animation: milestoneActivePulse 2s ease-out infinite;
+}
+
+.phase-stage-step.is-current span {
+  color: var(--desk-green);
+  font-weight: 700;
+}
+
+.trade-flow-stage {
+  animation: tradeStageEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.trade-flow-stage.is-stage-1 { animation-delay: 0ms; }
+.trade-flow-stage.is-stage-2 { animation-delay: 90ms; }
+.trade-flow-stage.is-stage-3 { animation-delay: 180ms; }
+
+.trade-flow-stage:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(30, 18, 51, 0.06);
+}
+
+.trade-flow-step {
+  animation: tradeStepEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.trade-flow-stage.is-stage-1 .trade-flow-step:nth-child(1) { animation-delay: 80ms; }
+.trade-flow-stage.is-stage-1 .trade-flow-step:nth-child(2) { animation-delay: 135ms; }
+.trade-flow-stage.is-stage-1 .trade-flow-step:nth-child(3) { animation-delay: 190ms; }
+.trade-flow-stage.is-stage-2 .trade-flow-step:nth-child(1) { animation-delay: 170ms; }
+.trade-flow-stage.is-stage-2 .trade-flow-step:nth-child(2) { animation-delay: 225ms; }
+.trade-flow-stage.is-stage-3 .trade-flow-step:nth-child(1) { animation-delay: 260ms; }
+.trade-flow-stage.is-stage-3 .trade-flow-step:nth-child(2) { animation-delay: 315ms; }
+.trade-flow-stage.is-stage-3 .trade-flow-step:nth-child(3) { animation-delay: 370ms; }
+
+.trade-flow-icon {
+  position: relative;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.trade-flow-step:hover .trade-flow-icon {
+  transform: scale(1.06);
+  border-color: var(--desk-green);
+}
+
+.trade-flow-step.is-gate .trade-flow-icon {
+  animation: gateBeaconPulse 2.4s ease-out 0.4s infinite;
+}
+
+.trade-flow-step.is-gate .trade-flow-icon::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--desk-gold);
+  border: 2px solid var(--desk-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phase-stage-step,
+  .phase-stage-step.is-current,
+  .phase-stage-step.is-current::after,
+  .trade-flow-stage,
+  .trade-flow-step,
+  .trade-flow-step.is-gate .trade-flow-icon {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .phase-stage-step:hover,
+  .trade-flow-stage:hover,
+  .trade-flow-step:hover .trade-flow-icon {
+    transform: none !important;
   }
 }
 

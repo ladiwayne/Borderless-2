@@ -971,7 +971,7 @@ function setupRfqCreation() {
   const params = new URLSearchParams(window.location.search);
   const requestedProduct = params.get('product');
   if (requestedProduct && form.elements.title) form.elements.title.value = requestedProduct;
-  ['origin', 'destination', 'qty', 'targetPrice', 'incoterm'].forEach((field) => {
+  ['origin', 'destination', 'qty', 'targetPrice', 'currency', 'incoterm'].forEach((field) => {
     const val = params.get(field);
     if (val && form.elements[field]) form.elements[field].value = val;
   });
